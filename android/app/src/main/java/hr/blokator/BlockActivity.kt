@@ -26,16 +26,6 @@ class BlockActivity : Activity() {
         const val EXTRA_BROWSER = "browser"
         @Volatile var visible = false
 
-        private val QUOTES = listOf(
-            "Ovo nije pauza. Ovo je navika.",
-            "Što si zapravo htio napraviti prije nego si otvorio ovo?",
-            "Za pet minuta nećeš se sjetiti ničega što si tu pročitao.",
-            "Dosada je znak da ti mozak traži nešto bolje. Daj mu to.",
-            "Ustani, popij čašu vode, pa se vrati poslu.",
-            "Budući ti će ti biti zahvalan za ovih 30 minuta.",
-            "Feed je beskonačan. Tvoj dan nije.",
-            "Spusti mobitel i napravi jednu malu stvar s popisa.",
-        )
     }
 
     private lateinit var store: Store
@@ -107,22 +97,22 @@ class BlockActivity : Activity() {
 
         root.apply {
             label("🛑", 64f).apply { gravity = Gravity.CENTER }.gap(40)
-            label("$name je blokiran", 26f, bold = true).apply { gravity = Gravity.CENTER }.gap(12)
+            label(getString(R.string.is_blocked, name), 26f, bold = true).apply { gravity = Gravity.CENTER }.gap(12)
             if (url.isNotEmpty()) label(url, 12f, C.MUTED).apply { gravity = Gravity.CENTER }.gap(6)
-            label(QUOTES.random(), 19f).apply {
+            label(resources.getStringArray(R.array.quotes).random(), 19f).apply {
                 gravity = Gravity.CENTER
                 setTypeface(typeface, android.graphics.Typeface.ITALIC)
             }.gap(28)
             val n = store.blocksOn(Store.today(), entry)
-            label("Danas si ovdje pokušao ući ${n}×.", 14f, C.MUTED).apply { gravity = Gravity.CENTER }.gap(16)
+            label(getString(R.string.attempts_today, n), 14f, C.MUTED).apply { gravity = Gravity.CENTER }.gap(16)
 
             if (browserPkg.isNotEmpty()) {
-                btn("Natrag u preglednik (nova kartica)", primary = true) { leave() }.gap(28)
-                btn("Početni zaslon") { goHome() }.gap(10)
+                btn(getString(R.string.back_to_browser), primary = true) { leave() }.gap(28)
+                btn(getString(R.string.home_screen)) { goHome() }.gap(10)
             } else {
-                btn("Zatvori i idi na početni zaslon", primary = true) { goHome() }.gap(28)
+                btn(getString(R.string.close_go_home), primary = true) { goHome() }.gap(28)
             }
-            link("Ipak trebam pristup…") { v ->
+            link(getString(R.string.need_access)) { v ->
                 v.visibility = android.view.View.GONE
                 showUnlock()
             }.apply { gravity = Gravity.CENTER }.gap(16)
@@ -139,12 +129,12 @@ class BlockActivity : Activity() {
         val max = store.maxUnlocksPerDay
         when {
             store.isLocked() -> {
-                unlockBox.label("🔒 Strogi način", 16f, C.ERROR, bold = true)
-                unlockBox.label("Sam si se zaključao još ${Rules.fmtDuration(store.lockUntil - System.currentTimeMillis())}. Nema otključavanja. 💪")
+                unlockBox.label(getString(R.string.strict_pill), 16f, C.ERROR, bold = true)
+                unlockBox.label(getString(R.string.strict_no_unlock, Rules.fmtDuration(store.lockUntil - System.currentTimeMillis())))
             }
-            used >= max -> unlockBox.label("Danas si već iskoristio sva otključavanja ($used/$max). Sutra je novi dan.")
+            used >= max -> unlockBox.label(getString(R.string.no_unlocks_left, used, max))
             else -> {
-                unlockBox.label("Otključavanja danas: $used/$max. Pričekaj – vrijeme teče samo dok je ovaj zaslon otvoren.", 13f, C.MUTED)
+                unlockBox.label(getString(R.string.wait_info, used, max), 13f, C.MUTED)
                 secondsLeft = store.waitSeconds
                 if (secondsLeft <= 0) return showPhrase()
                 timerView = unlockBox.label(secondsLeft.toString(), 44f, bold = true).apply { gravity = Gravity.CENTER }
@@ -160,7 +150,7 @@ class BlockActivity : Activity() {
         val phrase = store.phrase
         val maxMin = maxOf(1, store.maxUnlockMinutes)
         unlockBox.removeAllViews()
-        unlockBox.label("Prepiši rečenicu (lijepljenje ne radi):", 13f, C.MUTED)
+        unlockBox.label(getString(R.string.type_phrase), 13f, C.MUTED)
         unlockBox.label(phrase, 15f).apply {
             background = rounded(0xFF262A31.toInt(), C.LINE, dp(8).toFloat())
             setPadding(dp(12), dp(10), dp(12), dp(10))
@@ -170,16 +160,16 @@ class BlockActivity : Activity() {
 
         val options = (1..maxMin).filter { it <= 5 || it % 5 == 0 || it == maxMin }
         val spinner = Spinner(this).apply {
-            adapter = ArrayAdapter(this@BlockActivity, android.R.layout.simple_spinner_dropdown_item, options.map { "$it min" })
+            adapter = ArrayAdapter(this@BlockActivity, android.R.layout.simple_spinner_dropdown_item, options.map { getString(R.string.minutes_fmt, it) })
             setSelection(options.indexOfLast { it <= 5 }.coerceAtLeast(0))
         }
         val err = TextView(this).apply { setTextColor(C.ERROR); textSize = 13f }
         val row = unlockBox.hbox {
-            label("Otključaj na", 14f)
+            label(getString(R.string.unlock_for), 14f)
             addView(spinner)
         }
         row.gap(10)
-        val go = unlockBox.btn("Otključaj", primary = true) {
+        val go = unlockBox.btn(getString(R.string.unlock), primary = true) {
             val minutes = options[spinner.selectedItemPosition]
             val e = store.tryUnlock(entry, minutes)
             if (e != null) err.text = e else finish()

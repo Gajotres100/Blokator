@@ -1,0 +1,233 @@
+{
+  "extName": {
+    "message": "Blokator"
+  },
+  "extDescription": {
+    "message": "Blocks sites that steal your time. Protection from yourself."
+  },
+  "defaultPhrase": {
+    "message": "I am consciously choosing to waste this time instead of doing something useful."
+  },
+  "errStrict": {
+    "message": "Strict mode is on – unlocking is not possible."
+  },
+  "errNoUnlocks": {
+    "message": "You've used all of today's unlocks."
+  },
+  "errUnknown": {
+    "message": "Unknown message"
+  },
+  "quote1": {
+    "message": "This isn't a break. It's a habit."
+  },
+  "quote2": {
+    "message": "What did you actually want to do before you opened this tab?"
+  },
+  "quote3": {
+    "message": "In five minutes you won't remember anything you read here."
+  },
+  "quote4": {
+    "message": "Boredom is your brain asking for something better. Give it that."
+  },
+  "quote5": {
+    "message": "Get up, drink a glass of water, then get back to work."
+  },
+  "quote6": {
+    "message": "Future you will thank you for these 30 minutes."
+  },
+  "quote7": {
+    "message": "The feed is endless. Your day is not."
+  },
+  "quote8": {
+    "message": "Close the tab and do one small thing from your list."
+  },
+  "blockedTitle": {
+    "message": "Blocked: $1"
+  },
+  "isBlocked": {
+    "message": "$1 is blocked"
+  },
+  "attemptsToday": {
+    "message": "You've tried to open this $1× today ($2 blocks in total today)."
+  },
+  "closeTab": {
+    "message": "Close tab"
+  },
+  "back": {
+    "message": "Back"
+  },
+  "needAccess": {
+    "message": "I really need access…"
+  },
+  "strictPill": {
+    "message": "Strict mode"
+  },
+  "strictNoUnlock": {
+    "message": "You locked yourself for another $1. No unlocking. 💪"
+  },
+  "noUnlocksLeft": {
+    "message": "You've already used all of today's unlocks ($1/$2). Tomorrow is a new day."
+  },
+  "waitInfo": {
+    "message": "Unlocks today: $1/$2. Wait – the timer only runs while this tab is open and visible."
+  },
+  "typePhrase": {
+    "message": "Type the sentence (pasting doesn't work):"
+  },
+  "unlockFor": {
+    "message": "Unlock for"
+  },
+  "unlock": {
+    "message": "Unlock"
+  },
+  "error": {
+    "message": "Error."
+  },
+  "optionsTitle": {
+    "message": "Blokator – settings"
+  },
+  "optionsIntro": {
+    "message": "Protection from yourself. reddit.com also blocks all subdomains (old.reddit.com…), while youtube.com/shorts blocks only that part of the site."
+  },
+  "strictOnTitle": {
+    "message": "🔒 Strict mode is on"
+  },
+  "strictOnText": {
+    "message": "$1 left (until $2). You can add sites, but not remove them, unlock them or change settings."
+  },
+  "strictTitle": {
+    "message": "Strict mode"
+  },
+  "strictDesc": {
+    "message": "Lock yourself for a set time: no unlocking, removing sites or changing settings."
+  },
+  "lockFor": {
+    "message": "Lock for"
+  },
+  "hours": {
+    "message": "hours"
+  },
+  "lockBtn": {
+    "message": "Lock"
+  },
+  "lockConfirm": {
+    "message": "For the next $1 h you won't be able to remove sites, unlock them or change settings. This can't be undone. Continue?"
+  },
+  "blockedSites": {
+    "message": "Blocked sites"
+  },
+  "sitePlaceholder": {
+    "message": "e.g. reddit.com, instagram.com, youtube.com/shorts"
+  },
+  "add": {
+    "message": "Add"
+  },
+  "invalidSite": {
+    "message": "That doesn't look like a site address."
+  },
+  "alreadyListed": {
+    "message": "Already on the list."
+  },
+  "emptyList": {
+    "message": "The list is empty."
+  },
+  "remove": {
+    "message": "Remove"
+  },
+  "removeConfirm": {
+    "message": "Really remove $1 from the list?"
+  },
+  "unlockedFor": {
+    "message": "unlocked for $1 more"
+  },
+  "unlocking": {
+    "message": "Unlocking"
+  },
+  "waitSecondsLabel": {
+    "message": "Wait before unlocking (seconds)"
+  },
+  "maxUnlockLabel": {
+    "message": "Longest unlock (minutes)"
+  },
+  "perDayLabel": {
+    "message": "Unlocks per day"
+  },
+  "phraseLabel": {
+    "message": "Sentence you have to type"
+  },
+  "schedule": {
+    "message": "Schedule"
+  },
+  "scheduleEnable": {
+    "message": "Block only at selected times (otherwise always)"
+  },
+  "from": {
+    "message": "from"
+  },
+  "to": {
+    "message": "to"
+  },
+  "scheduleHint": {
+    "message": "(can span midnight, e.g. 22:00 – 07:00)"
+  },
+  "save": {
+    "message": "Save settings"
+  },
+  "saved": {
+    "message": "✓ Saved"
+  },
+  "statsTitle": {
+    "message": "Statistics (last 7 days)"
+  },
+  "noStats": {
+    "message": "No blocked attempts yet. Well done! 🎉"
+  },
+  "site": {
+    "message": "Site"
+  },
+  "unlocksToday": {
+    "message": "Unlocks today: $1/$2"
+  },
+  "backup": {
+    "message": "Backup"
+  },
+  "backupDesc": {
+    "message": "Move your list and settings between Chrome and Brave."
+  },
+  "exportJson": {
+    "message": "Export JSON"
+  },
+  "importJson": {
+    "message": "Import JSON"
+  },
+  "imported": {
+    "message": "✓ Imported ($1 sites, merged with the existing list)."
+  },
+  "invalidFile": {
+    "message": "Invalid file."
+  },
+  "popupStrict": {
+    "message": "🔒 Strict mode for $1 more"
+  },
+  "outsideSchedule": {
+    "message": "Outside schedule – blocking paused"
+  },
+  "onListAs": {
+    "message": "This site is on the list as $1."
+  },
+  "blockSite": {
+    "message": "Block $1"
+  },
+  "popupToday": {
+    "message": "Today: $1 blocked attempts · unlocks $2/$3"
+  },
+  "unlockedLeft": {
+    "message": "$1 unlocked for $2 more"
+  },
+  "blockNow": {
+    "message": "Block now"
+  },
+  "settingsLink": {
+    "message": "Settings and statistics"
+  }
+}

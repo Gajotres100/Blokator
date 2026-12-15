@@ -9,6 +9,7 @@ Android aplikacija s istim pravilima kao ekstenzija. Nije VPN: koristi **Accessi
 - **Blokiranje nepodržanih preglednika** (opcija), da ih ne koristiš za zaobilaženje.
 - **Otključavanje s preprekama:** čekanje (teče samo dok je zaslon vidljiv), prepisivanje rečenice bez lijepljenja, ograničeno trajanje i broj otključavanja dnevno.
 - **Strogi način, raspored i statistika**, isto kao u ekstenziji.
+- **Hrvatski i engleski** prema jeziku sustava. Na Androidu 13+ jezik se može odabrati i samo za Blokator: *Postavke → Aplikacije → Blokator → Jezik*.
 
 ## Izgradnja
 

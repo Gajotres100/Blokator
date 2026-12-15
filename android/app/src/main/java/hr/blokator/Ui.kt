@@ -133,12 +133,13 @@ fun View.applySystemInsets(extraDp: Int = 0) {
     }
 }
 
-/** "app:com.reddit.frontpage" -> "Reddit (aplikacija)"; domena ostaje domena. */
-fun Context.entryLabel(entry: String): String {
+/** "app:com.reddit.frontpage" -> "Reddit (app)"; domena ostaje domena. */
+fun Context.entryLabel(entry: String, withSuffix: Boolean = true): String {
     if (!entry.startsWith("app:")) return entry
     val pkg = entry.removePrefix("app:")
     return try {
-        packageManager.getApplicationLabel(packageManager.getApplicationInfo(pkg, 0)).toString() + " (aplikacija)"
+        val name = packageManager.getApplicationLabel(packageManager.getApplicationInfo(pkg, 0)).toString()
+        if (withSuffix) getString(R.string.app_suffix, name) else name
     } catch (_: PackageManager.NameNotFoundException) {
         pkg
     }

@@ -25,7 +25,11 @@ class MainActivity : Activity() {
     private lateinit var settingsCard: LinearLayout
     private lateinit var bottom: LinearLayout    // statistika
 
-    private val dayNames = listOf("Ned", "Pon", "Uto", "Sri", "Čet", "Pet", "Sub")
+    /** Kratki nazivi dana na jeziku sustava; 0 = nedjelja. */
+    private val dayNames by lazy {
+        val w = java.text.DateFormatSymbols(resources.configuration.locales[0]).shortWeekdays
+        List(7) { w[it + 1].replaceFirstChar(Char::uppercase) }
+    }
 
     // polja postavki
     private lateinit var waitIn: EditText
@@ -44,7 +48,7 @@ class MainActivity : Activity() {
         store = Store(this)
         val root = vbox(16)
         root.label("🛑 Blokator", 26f, bold = true)
-        root.label("Zaštita od samog sebe. Unos reddit.com blokira i sve poddomene, a youtube.com/shorts samo taj dio stranice.", 13f, C.MUTED)
+        root.label(getString(R.string.intro), 13f, C.MUTED)
             .apply { setPadding(0, dp(4), 0, dp(16)) }
         top = vbox().also { root.addView(it) }
         buildSettings(root)
@@ -85,18 +89,14 @@ class MainActivity : Activity() {
 
     private fun statusCard() = top.card {
         if (isServiceEnabled()) {
-            label("✅ Blokiranje radi", 16f, C.OK, bold = true)
-            if (!store.scheduleActive()) label("Trenutno si izvan rasporeda – blokiranje je pauzirano.", 13f, C.AMBER).gap(4)
+            label(getString(R.string.status_on), 16f, C.OK, bold = true)
+            if (!store.scheduleActive()) label(getString(R.string.outside_schedule), 13f, C.AMBER).gap(4)
         } else {
-            label("⚠️ Blokiranje NIJE uključeno", 16f, C.ERROR, bold = true)
-            label(
-                "1. Otvori Pristupačnost → Instalirane aplikacije → Blokator i uključi ga.\n" +
-                    "2. Ako je prekidač siv (Android 13+): Info o aplikaciji → ⋮ (gore desno) → " +
-                    "„Dopusti ograničene postavke”, pa ponovi korak 1.", 13f, C.MUTED,
-            ).gap(6)
+            label(getString(R.string.status_off), 16f, C.ERROR, bold = true)
+            label(getString(R.string.status_steps), 13f, C.MUTED).gap(6)
             hbox {
-                btn("Pristupačnost", primary = true) { startActivity(Intent(Settings.ACTION_ACCESSIBILITY_SETTINGS)) }
-                btn("Info o aplikaciji") {
+                btn(getString(R.string.btn_accessibility), primary = true) { startActivity(Intent(Settings.ACTION_ACCESSIBILITY_SETTINGS)) }
+                btn(getString(R.string.btn_app_info)) {
                     startActivity(Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, Uri.parse("package:$packageName")))
                 }.marginStart(8)
             }.gap(10)
@@ -105,23 +105,20 @@ class MainActivity : Activity() {
 
     private fun lockCard() {
         if (store.isLocked()) {
-            top.card("🔒 Strogi način je uključen") {
-                label(
-                    "Još ${Rules.fmtDuration(store.lockUntil - System.currentTimeMillis())}. Možeš dodavati stranice i aplikacije, " +
-                        "ali ne i micati ih, otključavati ili mijenjati postavke.", 14f,
-                )
+            top.card(getString(R.string.strict_on_title)) {
+                label(getString(R.string.strict_on_text, Rules.fmtDuration(store.lockUntil - System.currentTimeMillis())), 14f)
             }
             return
         }
-        top.card("Strogi način") {
-            label("Zaključaj se na određeno vrijeme: bez otključavanja, brisanja s popisa i mijenjanja postavki.", 13f, C.MUTED)
+        top.card(getString(R.string.strict_title)) {
+            label(getString(R.string.strict_desc), 13f, C.MUTED)
             hbox {
-                val hours = input("sati", "8", numeric = true)
+                val hours = input(getString(R.string.hours), "8", numeric = true)
                 hours.layoutParams = LinearLayout.LayoutParams(dp(90), LinearLayout.LayoutParams.WRAP_CONTENT)
-                label("sati", 14f).marginStart(8)
-                btn("Zaključaj", primary = true) {
+                label(getString(R.string.hours), 14f).marginStart(8)
+                btn(getString(R.string.lock), primary = true) {
                     val h = (hours.text.toString().toIntOrNull() ?: 0).coerceIn(1, 720)
-                    confirm("Sljedećih $h h nećeš moći micati stranice, otključavati ih ni mijenjati postavke. Ovo se ne može poništiti.") {
+                    confirm(getString(R.string.lock_confirm, h)) {
                         store.lockUntil = System.currentTimeMillis() + h * 3_600_000L
                         store.clearUnlocks()
                         render()
@@ -131,37 +128,37 @@ class MainActivity : Activity() {
         }
     }
 
-    private fun sitesCard() = top.card("Blokirane stranice") {
+    private fun sitesCard() = top.card(getString(R.string.blocked_sites)) {
         val err = TextView(context).apply { setTextColor(C.ERROR); textSize = 13f }
         hbox {
-            val inp = input("npr. reddit.com, youtube.com/shorts")
+            val inp = input(getString(R.string.site_hint))
             inp.weight()
-            btn("Dodaj", primary = true) {
+            btn(getString(R.string.add), primary = true) {
                 val e = Rules.normalize(inp.text.toString())
                 when {
-                    e.isEmpty() -> err.text = "To ne izgleda kao adresa stranice."
-                    e in store.sites -> err.text = "Već je na popisu."
+                    e.isEmpty() -> err.text = getString(R.string.invalid_site)
+                    e in store.sites -> err.text = getString(R.string.already_listed)
                     else -> { store.sites = store.sites + e; render() }
                 }
             }.marginStart(8)
         }
         addView(err)
         val unlocks = store.activeUnlocks()
-        if (store.sites.isEmpty()) label("Popis je prazan.", 14f, C.MUTED)
+        if (store.sites.isEmpty()) label(getString(R.string.empty_list), 14f, C.MUTED)
         for (s in store.sites) entryRow(this, s, s, unlocks[s]) { store.sites = store.sites - s }
     }
 
-    private fun appsCard() = top.card("Blokirane aplikacije") {
+    private fun appsCard() = top.card(getString(R.string.blocked_apps)) {
         val unlocks = store.activeUnlocks()
-        if (store.apps.isEmpty()) label("Nijedna. Ovdje možeš blokirati npr. Reddit ili Instagram aplikaciju.", 13f, C.MUTED)
+        if (store.apps.isEmpty()) label(getString(R.string.no_apps), 13f, C.MUTED)
         for (pkg in store.apps) {
-            entryRow(this, "app:$pkg", entryLabel("app:$pkg").removeSuffix(" (aplikacija)"), unlocks["app:$pkg"]) {
+            entryRow(this, "app:$pkg", entryLabel("app:$pkg", withSuffix = false), unlocks["app:$pkg"]) {
                 store.apps = store.apps - pkg
             }
         }
-        btn("+ Dodaj aplikaciju") { pickApp() }.gap(10)
+        btn(getString(R.string.add_app)) { pickApp() }.gap(10)
         hbox {
-            label("Blokiraj nepodržane preglednike", 14f).weight()
+            label(getString(R.string.block_other_browsers), 14f).weight()
             otherBrowsersSwitch = Switch(context).apply {
                 isChecked = store.blockOtherBrowsers
                 isEnabled = !store.isLocked() || !isChecked
@@ -169,7 +166,7 @@ class MainActivity : Activity() {
             }
             addView(otherBrowsersSwitch)
         }.gap(12)
-        label("Preglednici čiju adresnu traku Blokator ne zna čitati blokiraju se u cijelosti, da ih ne bi koristio za zaobilaženje.", 12f, C.MUTED)
+        label(getString(R.string.other_browsers_desc), 12f, C.MUTED)
     }
 
     private fun entryRow(parent: LinearLayout, entry: String, title: String, unlockedUntil: Long?, remove: () -> Unit) {
@@ -177,11 +174,11 @@ class MainActivity : Activity() {
             vbox {
                 label(title, 15f)
                 if (unlockedUntil != null) {
-                    label("otključano još ${Rules.fmtDuration(unlockedUntil - System.currentTimeMillis())}", 12f, C.AMBER)
+                    label(getString(R.string.unlocked_for, Rules.fmtDuration(unlockedUntil - System.currentTimeMillis())), 12f, C.AMBER)
                 }
             }.also { addView(it) }.weight()
-            btn("Ukloni") {
-                confirm("Stvarno maknuti „$title” s popisa?") { remove(); store.removeUnlock(entry); render() }
+            btn(getString(R.string.remove)) {
+                confirm(getString(R.string.remove_confirm, title)) { remove(); store.removeUnlock(entry); render() }
             }.apply { isEnabled = !store.isLocked(); alpha = if (isEnabled) 1f else 0.4f }
         }.gap(10)
     }
@@ -194,27 +191,27 @@ class MainActivity : Activity() {
             .distinctBy { it.first }
             .sortedBy { it.second.lowercase() }
         AlertDialog.Builder(this)
-            .setTitle("Odaberi aplikaciju")
+            .setTitle(R.string.pick_app)
             .setItems(apps.map { it.second }.toTypedArray()) { _, i ->
                 store.apps = store.apps + apps[i].first
                 render()
             }
-            .setNegativeButton("Odustani", null)
+            .setNegativeButton(R.string.cancel, null)
             .show()
     }
 
     private fun unlocksCard() {
         val unlocks = store.activeUnlocks()
         if (unlocks.isEmpty()) return
-        top.card("Trenutno otključano") {
+        top.card(getString(R.string.currently_unlocked)) {
             for ((entry, until) in unlocks) hbox {
-                label("${entryLabel(entry)} – još ${Rules.fmtDuration(until - System.currentTimeMillis())}", 14f).weight()
-                btn("Blokiraj odmah") { store.removeUnlock(entry); render() }
+                label(getString(R.string.unlocked_left, entryLabel(entry), Rules.fmtDuration(until - System.currentTimeMillis())), 14f).weight()
+                btn(getString(R.string.block_now)) { store.removeUnlock(entry); render() }
             }.gap(6)
         }
     }
 
-    private fun statsCard() = bottom.card("Statistika (zadnjih 7 dana)") {
+    private fun statsCard() = bottom.card(getString(R.string.stats_title)) {
         val stats = store.stats()
         val days = (0 until 7).map { Store.today(System.currentTimeMillis() - it * 86_400_000L) }
         val totals = mutableMapOf<String, Int>()
@@ -222,21 +219,21 @@ class MainActivity : Activity() {
             o.keys().forEach { k -> totals[k] = (totals[k] ?: 0) + o.optInt(k) }
         }
         if (totals.isEmpty()) {
-            label("Još nema blokiranih pokušaja. Bravo! 🎉", 14f, C.MUTED)
+            label(getString(R.string.no_stats), 14f, C.MUTED)
         } else {
             val today = stats.optJSONObject(days[0])
             for ((k, v) in totals.entries.sortedByDescending { it.value }) hbox {
                 label(entryLabel(k), 14f).weight()
-                label("danas ${today?.optInt(k) ?: 0} · 7 dana $v", 13f, C.MUTED)
+                label(getString(R.string.stats_row, today?.optInt(k) ?: 0, v), 13f, C.MUTED)
             }.gap(6)
         }
-        label("Otključavanja danas: ${store.unlocksToday()}/${store.maxUnlocksPerDay}", 13f, C.MUTED).gap(10)
+        label(getString(R.string.unlocks_today, store.unlocksToday(), store.maxUnlocksPerDay), 13f, C.MUTED).gap(10)
     }
 
     // ------------------------------------------------------------------ postavke (gradi se jednom)
 
     private fun buildSettings(root: LinearLayout) {
-        settingsCard = root.card("Postavke") {
+        settingsCard = root.card(getString(R.string.settings)) {
             fun numRow(title: String): EditText {
                 var e: EditText? = null
                 hbox {
@@ -247,16 +244,16 @@ class MainActivity : Activity() {
                 }.gap(8)
                 return e!!
             }
-            waitIn = numRow("Čekanje prije otključavanja (s)")
-            maxMinIn = numRow("Najdulje otključavanje (min)")
-            perDayIn = numRow("Otključavanja dnevno")
-            label("Rečenica koju moraš prepisati", 13f, C.MUTED).gap(12)
+            waitIn = numRow(getString(R.string.wait_label))
+            maxMinIn = numRow(getString(R.string.max_unlock_label))
+            perDayIn = numRow(getString(R.string.per_day_label))
+            label(getString(R.string.phrase_label), 13f, C.MUTED).gap(12)
             phraseIn = input("").apply { isSingleLine = false; inputType = android.text.InputType.TYPE_CLASS_TEXT or android.text.InputType.TYPE_TEXT_FLAG_MULTI_LINE }
             phraseIn.gap(6)
 
-            label("Raspored", 16f, bold = true).gap(18)
+            label(getString(R.string.schedule), 16f, bold = true).gap(18)
             hbox {
-                label("Blokiraj samo u odabrano vrijeme", 14f).weight()
+                label(getString(R.string.schedule_enable), 14f).weight()
                 schedSwitch = Switch(context).also { addView(it) }
             }.gap(6)
             for (row in listOf(listOf(1, 2, 3, 4), listOf(5, 6, 0))) hbox {
@@ -268,14 +265,14 @@ class MainActivity : Activity() {
                 }
             }
             hbox {
-                label("od", 14f)
+                label(getString(R.string.from), 14f)
                 startBtn = btn("08:00") { pickTime(startBtn) }.marginStart(8) as Button
-                label("do", 14f).marginStart(12)
+                label(getString(R.string.to), 14f).marginStart(12)
                 endBtn = btn("17:00") { pickTime(endBtn) }.marginStart(8) as Button
             }.gap(8)
-            label("Može i preko ponoći, npr. 22:00 – 07:00.", 12f, C.MUTED).gap(4)
+            label(getString(R.string.schedule_hint), 12f, C.MUTED).gap(4)
 
-            saveBtn = btn("Spremi postavke", primary = true) { save() }
+            saveBtn = btn(getString(R.string.save), primary = true) { save() }
             saveBtn.gap(16)
         }
     }
@@ -316,13 +313,13 @@ class MainActivity : Activity() {
         store.schedEnd = endBtn.text.toString()
         fillSettings()
         render()
-        Toast.makeText(this, "✓ Spremljeno", Toast.LENGTH_SHORT).show()
+        Toast.makeText(this, R.string.saved, Toast.LENGTH_SHORT).show()
     }
 
     private fun confirm(msg: String, onYes: () -> Unit) {
         AlertDialog.Builder(this).setMessage(msg)
-            .setPositiveButton("Da") { _, _ -> onYes() }
-            .setNegativeButton("Ne", null)
+            .setPositiveButton(R.string.yes) { _, _ -> onYes() }
+            .setNegativeButton(R.string.no, null)
             .show()
     }
 }

@@ -1,0 +1,83 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="a11y_description">Blokator čita adresnu traku preglednika i aktivnu aplikaciju kako bi blokirao stranice i aplikacije s tvog popisa. Ništa se ne sprema niti šalje s uređaja.</string>
+    <string name="default_phrase">Svjesno biram potrošiti ovo vrijeme umjesto da radim nešto korisno.</string>
+    <string name="err_strict">Strogi način je uključen – otključavanje nije moguće.</string>
+    <string name="err_no_unlocks">Potrošio si sva današnja otključavanja.</string>
+    <string name="app_suffix">%1$s (aplikacija)</string>
+    <string name="is_blocked">%1$s je blokiran</string>
+    <string name="attempts_today">Danas si ovdje pokušao ući %1$d×.</string>
+    <string name="back_to_browser">Natrag u preglednik (nova kartica)</string>
+    <string name="home_screen">Početni zaslon</string>
+    <string name="close_go_home">Zatvori i idi na početni zaslon</string>
+    <string name="need_access">Ipak trebam pristup…</string>
+    <string name="strict_pill">🔒 Strogi način</string>
+    <string name="strict_no_unlock">Sam si se zaključao još %1$s. Nema otključavanja. 💪</string>
+    <string name="no_unlocks_left">Danas si već iskoristio sva otključavanja (%1$d/%2$d). Sutra je novi dan.</string>
+    <string name="wait_info">Otključavanja danas: %1$d/%2$d. Pričekaj – vrijeme teče samo dok je ovaj zaslon otvoren.</string>
+    <string name="type_phrase">Prepiši rečenicu (lijepljenje ne radi):</string>
+    <string name="minutes_fmt">%1$d min</string>
+    <string name="unlock_for">Otključaj na</string>
+    <string name="unlock">Otključaj</string>
+    <string name="intro">Zaštita od samog sebe. Unos reddit.com blokira i sve poddomene, a youtube.com/shorts samo taj dio stranice.</string>
+    <string name="status_on">✅ Blokiranje radi</string>
+    <string name="outside_schedule">Trenutno si izvan rasporeda – blokiranje je pauzirano.</string>
+    <string name="status_off">⚠️ Blokiranje NIJE uključeno</string>
+    <string name="status_steps">1. Otvori Pristupačnost → Instalirane aplikacije → Blokator i uključi ga.\n2. Ako je prekidač siv (Android 13+): Info o aplikaciji → ⋮ (gore desno) → „Dopusti ograničene postavke”, pa ponovi korak 1.</string>
+    <string name="btn_accessibility">Pristupačnost</string>
+    <string name="btn_app_info">Info o aplikaciji</string>
+    <string name="strict_on_title">🔒 Strogi način je uključen</string>
+    <string name="strict_on_text">Još %1$s. Možeš dodavati stranice i aplikacije, ali ne i micati ih, otključavati ili mijenjati postavke.</string>
+    <string name="strict_title">Strogi način</string>
+    <string name="strict_desc">Zaključaj se na određeno vrijeme: bez otključavanja, brisanja s popisa i mijenjanja postavki.</string>
+    <string name="hours">sati</string>
+    <string name="lock">Zaključaj</string>
+    <string name="lock_confirm">Sljedećih %1$d h nećeš moći micati stranice, otključavati ih ni mijenjati postavke. Ovo se ne može poništiti.</string>
+    <string name="blocked_sites">Blokirane stranice</string>
+    <string name="site_hint">npr. reddit.com, youtube.com/shorts</string>
+    <string name="add">Dodaj</string>
+    <string name="invalid_site">To ne izgleda kao adresa stranice.</string>
+    <string name="already_listed">Već je na popisu.</string>
+    <string name="empty_list">Popis je prazan.</string>
+    <string name="blocked_apps">Blokirane aplikacije</string>
+    <string name="no_apps">Nijedna. Ovdje možeš blokirati npr. Reddit ili Instagram aplikaciju.</string>
+    <string name="add_app">+ Dodaj aplikaciju</string>
+    <string name="block_other_browsers">Blokiraj nepodržane preglednike</string>
+    <string name="other_browsers_desc">Preglednici čiju adresnu traku Blokator ne zna čitati blokiraju se u cijelosti, da ih ne bi koristio za zaobilaženje.</string>
+    <string name="unlocked_for">otključano još %1$s</string>
+    <string name="remove">Ukloni</string>
+    <string name="remove_confirm">Stvarno maknuti „%1$s” s popisa?</string>
+    <string name="pick_app">Odaberi aplikaciju</string>
+    <string name="cancel">Odustani</string>
+    <string name="currently_unlocked">Trenutno otključano</string>
+    <string name="unlocked_left">%1$s – još %2$s</string>
+    <string name="block_now">Blokiraj odmah</string>
+    <string name="stats_title">Statistika (zadnjih 7 dana)</string>
+    <string name="no_stats">Još nema blokiranih pokušaja. Bravo! 🎉</string>
+    <string name="stats_row">danas %1$d · 7 dana %2$d</string>
+    <string name="unlocks_today">Otključavanja danas: %1$d/%2$d</string>
+    <string name="settings">Postavke</string>
+    <string name="wait_label">Čekanje prije otključavanja (s)</string>
+    <string name="max_unlock_label">Najdulje otključavanje (min)</string>
+    <string name="per_day_label">Otključavanja dnevno</string>
+    <string name="phrase_label">Rečenica koju moraš prepisati</string>
+    <string name="schedule">Raspored</string>
+    <string name="schedule_enable">Blokiraj samo u odabrano vrijeme</string>
+    <string name="from">od</string>
+    <string name="to">do</string>
+    <string name="schedule_hint">Može i preko ponoći, npr. 22:00 – 07:00.</string>
+    <string name="save">Spremi postavke</string>
+    <string name="saved">✓ Spremljeno</string>
+    <string name="yes">Da</string>
+    <string name="no">Ne</string>
+    <string-array name="quotes">
+        <item>Ovo nije pauza. Ovo je navika.</item>
+        <item>Što si zapravo htio napraviti prije nego si otvorio ovo?</item>
+        <item>Za pet minuta nećeš se sjetiti ničega što si tu pročitao.</item>
+        <item>Dosada je znak da ti mozak traži nešto bolje. Daj mu to.</item>
+        <item>Ustani, popij čašu vode, pa se vrati poslu.</item>
+        <item>Budući ti će ti biti zahvalan za ovih 30 minuta.</item>
+        <item>Feed je beskonačan. Tvoj dan nije.</item>
+        <item>Spusti mobitel i napravi jednu malu stvar s popisa.</item>
+    </string-array>
+</resources>

@@ -1,6 +1,6 @@
 import {
   DEFAULTS, getState, todayKey, entryToRegex, entryMatchesUrl,
-  activeBlockList, blockedUrl, isLocked,
+  activeBlockList, blockedUrl, isLocked, t,
 } from './common.js';
 
 const BLOCKED_PAGE = chrome.runtime.getURL('blocked.html');
@@ -75,11 +75,11 @@ chrome.runtime.onMessage.addListener((msg, _sender, sendResponse) => {
     const now = Date.now();
 
     if (msg.type === 'unlock') {
-      if (isLocked(st)) return { ok: false, error: 'Strogi način je uključen – otključavanje nije moguće.' };
+      if (isLocked(st)) return { ok: false, error: t('errStrict') };
       if (!st.sites.includes(msg.site)) return { ok: true };
       const day = todayKey();
       const used = st.unlockCount[day] || 0;
-      if (used >= st.settings.maxUnlocksPerDay) return { ok: false, error: 'Potrošio si sva današnja otključavanja.' };
+      if (used >= st.settings.maxUnlocksPerDay) return { ok: false, error: t('errNoUnlocks') };
       const minutes = Math.max(1, Math.min(Number(msg.minutes) || 1, st.settings.maxUnlockMinutes));
       st.unlocks[msg.site] = now + minutes * 60000;
       await chrome.storage.local.set({ unlocks: st.unlocks, unlockCount: { [day]: used + 1 } });
@@ -93,7 +93,7 @@ chrome.runtime.onMessage.addListener((msg, _sender, sendResponse) => {
       await sync();
       return { ok: true };
     }
-    return { ok: false, error: 'Nepoznata poruka' };
+    return { ok: false, error: t('errUnknown') };
   })().then(sendResponse);
   return true;
 });

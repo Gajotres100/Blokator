@@ -1,8 +1,8 @@
 <!DOCTYPE html>
-<html lang="hr">
+<html>
 <head>
   <meta charset="utf-8">
-  <title>Blokator – postavke</title>
+  <title>Blokator</title>
   <link rel="stylesheet" href="style.css">
   <style>
     main { width: min(760px, 100%); margin: 0 auto; padding: 32px 20px 64px; }
@@ -29,62 +29,61 @@
 <main>
   <header>
     <h1>🛑 Blokator</h1>
-    <p class="muted">Zaštita od samog sebe. Unos <code>reddit.com</code> blokira i sve poddomene
-      (old.reddit.com…), a <code>youtube.com/shorts</code> samo taj dio stranice.</p>
+    <p class="muted" data-i18n="optionsIntro"></p>
   </header>
 
   <section class="panel lockbox" id="lockbox"></section>
 
   <section class="panel stack">
-    <h2>Blokirane stranice</h2>
+    <h2 data-i18n="blockedSites"></h2>
     <form class="row" id="addForm">
-      <input id="newSite" placeholder="npr. reddit.com, instagram.com, youtube.com/shorts">
-      <button class="primary">Dodaj</button>
+      <input id="newSite" data-i18n-placeholder="sitePlaceholder">
+      <button class="primary" data-i18n="add"></button>
     </form>
     <p class="error small" id="addErr"></p>
     <ul id="sites"></ul>
   </section>
 
   <section class="panel stack">
-    <h2>Otključavanje</h2>
+    <h2 data-i18n="unlocking"></h2>
     <div class="grid">
-      <label for="waitSeconds">Čekanje prije otključavanja (sekunde)</label>
+      <label for="waitSeconds" data-i18n="waitSecondsLabel"></label>
       <input type="number" id="waitSeconds" min="0" max="600">
-      <label for="maxUnlockMinutes">Najdulje otključavanje (minute)</label>
+      <label for="maxUnlockMinutes" data-i18n="maxUnlockLabel"></label>
       <input type="number" id="maxUnlockMinutes" min="1" max="120">
-      <label for="maxUnlocksPerDay">Otključavanja dnevno</label>
+      <label for="maxUnlocksPerDay" data-i18n="perDayLabel"></label>
       <input type="number" id="maxUnlocksPerDay" min="0" max="50">
     </div>
-    <label for="phraseInput" class="small muted">Rečenica koju moraš prepisati</label>
+    <label for="phraseInput" class="small muted" data-i18n="phraseLabel"></label>
     <input id="phraseInput">
   </section>
 
   <section class="panel stack">
-    <h2>Raspored</h2>
-    <label class="row"><input type="checkbox" id="schEnabled"> Blokiraj samo u odabrano vrijeme (inače uvijek)</label>
+    <h2 data-i18n="schedule"></h2>
+    <label class="row"><input type="checkbox" id="schEnabled"> <span data-i18n="scheduleEnable"></span></label>
     <div class="days" id="days"></div>
     <div class="row">
-      od <input type="time" id="schStart"> do <input type="time" id="schEnd">
-      <span class="muted small">(može i preko ponoći, npr. 22:00 – 07:00)</span>
+      <span data-i18n="from"></span> <input type="time" id="schStart"> <span data-i18n="to"></span> <input type="time" id="schEnd">
+      <span class="muted small" data-i18n="scheduleHint"></span>
     </div>
   </section>
 
   <div class="row" style="margin-bottom:18px">
-    <button class="primary" id="save">Spremi postavke</button>
+    <button class="primary" id="save" data-i18n="save"></button>
     <span class="small" id="saveMsg"></span>
   </div>
 
   <section class="panel stack">
-    <h2>Statistika (zadnjih 7 dana)</h2>
+    <h2 data-i18n="statsTitle"></h2>
     <div id="stats"></div>
   </section>
 
   <section class="panel stack">
-    <h2>Sigurnosna kopija</h2>
-    <p class="muted small">Prenesi popis i postavke između Chromea i Bravea.</p>
+    <h2 data-i18n="backup"></h2>
+    <p class="muted small" data-i18n="backupDesc"></p>
     <div class="row">
-      <button id="export">Izvezi JSON</button>
-      <button id="importBtn">Uvezi JSON</button>
+      <button id="export" data-i18n="exportJson"></button>
+      <button id="importBtn" data-i18n="importJson"></button>
       <input type="file" id="importFile" accept=".json,application/json" hidden>
     </div>
     <p class="small" id="importMsg"></p>

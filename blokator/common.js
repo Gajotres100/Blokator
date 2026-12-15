@@ -1,12 +1,24 @@
 // Zajednička logika za background, popup, postavke i stranicu blokade.
 
+// Prijevodi iz _locales (jezik preglednika: hrvatski → hr, sve ostalo → en).
+export const t = (key, ...subs) => chrome.i18n.getMessage(key, subs.map(String)) || key;
+export const uiLang = () => chrome.i18n.getUILanguage();
+
+// Elementi s data-i18n / data-i18n-placeholder / data-i18n-title dobiju prijevod.
+export function localize(root = document) {
+  document.documentElement.lang = uiLang().startsWith('hr') ? 'hr' : 'en';
+  root.querySelectorAll('[data-i18n]').forEach((el) => (el.textContent = t(el.dataset.i18n)));
+  root.querySelectorAll('[data-i18n-placeholder]').forEach((el) => (el.placeholder = t(el.dataset.i18nPlaceholder)));
+  root.querySelectorAll('[data-i18n-title]').forEach((el) => (el.title = t(el.dataset.i18nTitle)));
+}
+
 export const DEFAULTS = {
   sites: ['reddit.com'],
   settings: {
     waitSeconds: 30,          // koliko se čeka prije otključavanja (broji samo dok je kartica vidljiva)
     maxUnlockMinutes: 10,     // najdulje trajanje jednog otključavanja
     maxUnlocksPerDay: 3,      // koliko puta dnevno smiješ otključati
-    phrase: 'Svjesno biram potrošiti ovo vrijeme umjesto da radim nešto korisno.',
+    phrase: t('defaultPhrase'),
     schedule: { enabled: false, days: [1, 2, 3, 4, 5], start: '08:00', end: '17:00' },
   },
   lockUntil: 0,     // strogi način: do kada (ms) se ništa ne može olabaviti

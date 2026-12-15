@@ -1,7 +1,9 @@
-import { getState, normalizeEntry, todayKey, isLocked, fmtDuration } from './common.js';
+import { getState, normalizeEntry, todayKey, isLocked, fmtDuration, t, uiLang, localize } from './common.js';
 
 const $ = (id) => document.getElementById(id);
-const DAY_NAMES = ['Ned', 'Pon', 'Uto', 'Sri', 'Čet', 'Pet', 'Sub'];
+// Kratki nazivi dana na jeziku preglednika (0 = nedjelja); 2023-01-01 je bila nedjelja.
+const DAY_NAMES = [0, 1, 2, 3, 4, 5, 6].map((d) =>
+  new Intl.DateTimeFormat(uiLang(), { weekday: 'short' }).format(new Date(2023, 0, 1 + d)));
 const DAY_ORDER = [1, 2, 3, 4, 5, 6, 0];
 let st;
 
@@ -26,42 +28,41 @@ function renderLock() {
   box.classList.toggle('on', isLocked(st));
   if (isLocked(st)) {
     box.append(
-      el('h2', {}, '🔒 Strogi način je uključen'),
-      el('p', {}, `Još ${fmtDuration(st.lockUntil - Date.now())} (do ${new Date(st.lockUntil).toLocaleString('hr-HR')}). ` +
-        'Možeš dodavati stranice, ali ne i micati ih, otključavati ili mijenjati postavke.'),
+      el('h2', {}, t('strictOnTitle')),
+      el('p', {}, t('strictOnText', fmtDuration(st.lockUntil - Date.now()), new Date(st.lockUntil).toLocaleString(uiLang()))),
     );
     return;
   }
   const hours = el('input', { type: 'number', min: 1, max: 720, value: 8, style: 'width:90px' });
-  const btn = el('button', { className: 'primary', textContent: 'Zaključaj' });
+  const btn = el('button', { className: 'primary', textContent: t('lockBtn') });
   btn.onclick = async () => {
     const h = Math.max(1, Math.min(720, Number(hours.value) || 0));
-    if (!confirm(`Sljedećih ${h} h nećeš moći micati stranice, otključavati ih ni mijenjati postavke. Ovo se ne može poništiti. Nastaviti?`)) return;
+    if (!confirm(t('lockConfirm', h))) return;
     await chrome.storage.local.set({ lockUntil: Date.now() + h * 3600000, unlocks: {} });
     load();
   };
   box.append(
-    el('h2', {}, 'Strogi način'),
-    el('p', { className: 'muted small' }, 'Zaključaj se na određeno vrijeme: bez otključavanja, brisanja stranica i mijenjanja postavki.'),
-    el('div', { className: 'row' }, 'Zaključaj na', hours, 'sati', btn),
+    el('h2', {}, t('strictTitle')),
+    el('p', { className: 'muted small' }, t('strictDesc')),
+    el('div', { className: 'row' }, t('lockFor'), hours, t('hours'), btn),
   );
 }
 
 function renderSites() {
   const ul = $('sites');
   ul.replaceChildren();
-  if (!st.sites.length) ul.append(el('li', { className: 'muted' }, 'Popis je prazan.'));
+  if (!st.sites.length) ul.append(el('li', { className: 'muted' }, t('emptyList')));
   const locked = isLocked(st);
   for (const s of st.sites) {
     const until = st.unlocks[s] > Date.now() ? st.unlocks[s] : 0;
-    const rm = el('button', { className: 'ghost small', textContent: 'Ukloni', disabled: locked,
-      title: locked ? 'Strogi način je uključen' : '' });
+    const rm = el('button', { className: 'ghost small', textContent: t('remove'), disabled: locked,
+      title: locked ? t('strictOnTitle') : '' });
     rm.onclick = async () => {
-      if (!confirm(`Stvarno maknuti ${s} s popisa?`)) return;
+      if (!confirm(t('removeConfirm', s))) return;
       await chrome.storage.local.set({ sites: st.sites.filter((x) => x !== s) });
     };
     ul.append(el('li', {},
-      el('span', {}, s, ' ', until ? el('span', { className: 'pill' }, `otključano još ${fmtDuration(until - Date.now())}`) : ''),
+      el('span', {}, s, ' ', until ? el('span', { className: 'pill' }, t('unlockedFor', fmtDuration(until - Date.now()))) : ''),
       rm));
   }
 }
@@ -71,10 +72,10 @@ function renderStats() {
   const sites = [...new Set(days.flatMap((d) => Object.keys(st.stats[d] || {})))];
   const unlocksToday = st.unlockCount[todayKey()] || 0;
   if (!sites.length) {
-    $('stats').replaceChildren(el('p', { className: 'muted' }, 'Još nema blokiranih pokušaja. Bravo! 🎉'));
+    $('stats').replaceChildren(el('p', { className: 'muted' }, t('noStats')));
     return;
   }
-  const head = el('tr', {}, el('th', {}, 'Stranica'),
+  const head = el('tr', {}, el('th', {}, t('site')),
     ...days.map((d) => el('th', {}, DAY_NAMES[new Date(d + 'T12:00').getDay()] + ' ' + d.slice(8))), el('th', {}, 'Σ'));
   const rows = sites.map((s) => {
     const vals = days.map((d) => st.stats[d]?.[s] || 0);
@@ -83,7 +84,7 @@ function renderStats() {
   });
   $('stats').replaceChildren(
     el('table', {}, el('thead', {}, head), el('tbody', {}, ...rows)),
-    el('p', { className: 'muted small' }, `Otključavanja danas: ${unlocksToday}/${st.settings.maxUnlocksPerDay}`),
+    el('p', { className: 'muted small' }, t('unlocksToday', unlocksToday, st.settings.maxUnlocksPerDay)),
   );
 }
 
@@ -110,9 +111,9 @@ $('addForm').onsubmit = async (e) => {
   e.preventDefault();
   const entry = normalizeEntry($('newSite').value);
   $('addErr').textContent = '';
-  if (!entry) { $('addErr').textContent = 'To ne izgleda kao adresa stranice.'; return; }
+  if (!entry) { $('addErr').textContent = t('invalidSite'); return; }
   const cur = (await getState()).sites;
-  if (cur.includes(entry)) { $('addErr').textContent = 'Već je na popisu.'; return; }
+  if (cur.includes(entry)) { $('addErr').textContent = t('alreadyListed'); return; }
   await chrome.storage.local.set({ sites: [...cur, entry] });
   $('newSite').value = '';
 };
@@ -135,8 +136,10 @@ $('save').onclick = async () => {
     },
   };
   await chrome.storage.local.set({ settings });
-  await load({ form: true });
-  $('saveMsg').textContent = '✓ Spremljeno';
+  await localize();
+document.title = t('optionsTitle');
+load({ form: true });
+  $('saveMsg').textContent = t('saved');
   setTimeout(() => ($('saveMsg').textContent = ''), 2000);
 };
 
@@ -160,10 +163,12 @@ $('importFile').onchange = async () => {
       sites: [...new Set([...cur.sites, ...sites])],
       ...(data.settings ? { settings: { ...cur.settings, ...data.settings } } : {}),
     });
-    await load({ form: true });
-    $('importMsg').textContent = `✓ Uvezeno (${sites.length} stranica, spojeno s postojećim popisom).`;
+    await localize();
+document.title = t('optionsTitle');
+load({ form: true });
+    $('importMsg').textContent = t('imported', sites.length);
   } catch {
-    $('importMsg').textContent = 'Neispravna datoteka.';
+    $('importMsg').textContent = t('invalidFile');
   }
 };
 
@@ -171,4 +176,6 @@ chrome.storage.onChanged.addListener((changes) => {
   if (['sites', 'unlocks', 'stats', 'lockUntil', 'unlockCount'].some((k) => k in changes)) load();
 });
 setInterval(() => load(), 30000);
+localize();
+document.title = t('optionsTitle');
 load({ form: true });

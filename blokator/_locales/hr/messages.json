@@ -1,0 +1,233 @@
+{
+  "extName": {
+    "message": "Blokator"
+  },
+  "extDescription": {
+    "message": "Blokira stranice koje ti kradu vrijeme. Zaštita od samog sebe."
+  },
+  "defaultPhrase": {
+    "message": "Svjesno biram potrošiti ovo vrijeme umjesto da radim nešto korisno."
+  },
+  "errStrict": {
+    "message": "Strogi način je uključen – otključavanje nije moguće."
+  },
+  "errNoUnlocks": {
+    "message": "Potrošio si sva današnja otključavanja."
+  },
+  "errUnknown": {
+    "message": "Nepoznata poruka"
+  },
+  "quote1": {
+    "message": "Ovo nije pauza. Ovo je navika."
+  },
+  "quote2": {
+    "message": "Što si zapravo htio napraviti prije nego si otvorio ovu karticu?"
+  },
+  "quote3": {
+    "message": "Za pet minuta nećeš se sjetiti ničega što si tu pročitao."
+  },
+  "quote4": {
+    "message": "Dosada je znak da ti mozak traži nešto bolje. Daj mu to."
+  },
+  "quote5": {
+    "message": "Ustani, popij čašu vode, pa se vrati poslu."
+  },
+  "quote6": {
+    "message": "Budući ti će ti biti zahvalan za ovih 30 minuta."
+  },
+  "quote7": {
+    "message": "Feed je beskonačan. Tvoj dan nije."
+  },
+  "quote8": {
+    "message": "Zatvori karticu i napravi jednu malu stvar s popisa."
+  },
+  "blockedTitle": {
+    "message": "Blokirano: $1"
+  },
+  "isBlocked": {
+    "message": "$1 je blokiran"
+  },
+  "attemptsToday": {
+    "message": "Danas si ovdje pokušao ući $1× (ukupno $2 blokada danas)."
+  },
+  "closeTab": {
+    "message": "Zatvori karticu"
+  },
+  "back": {
+    "message": "Natrag"
+  },
+  "needAccess": {
+    "message": "Ipak trebam pristup…"
+  },
+  "strictPill": {
+    "message": "Strogi način"
+  },
+  "strictNoUnlock": {
+    "message": "Sam si se zaključao još $1. Nema otključavanja. 💪"
+  },
+  "noUnlocksLeft": {
+    "message": "Danas si već iskoristio sva otključavanja ($1/$2). Sutra je novi dan."
+  },
+  "waitInfo": {
+    "message": "Otključavanja danas: $1/$2. Pričekaj – vrijeme teče samo dok je ova kartica otvorena i vidljiva."
+  },
+  "typePhrase": {
+    "message": "Prepiši rečenicu (lijepljenje ne radi):"
+  },
+  "unlockFor": {
+    "message": "Otključaj na"
+  },
+  "unlock": {
+    "message": "Otključaj"
+  },
+  "error": {
+    "message": "Greška."
+  },
+  "optionsTitle": {
+    "message": "Blokator – postavke"
+  },
+  "optionsIntro": {
+    "message": "Zaštita od samog sebe. Unos reddit.com blokira i sve poddomene (old.reddit.com…), a youtube.com/shorts samo taj dio stranice."
+  },
+  "strictOnTitle": {
+    "message": "🔒 Strogi način je uključen"
+  },
+  "strictOnText": {
+    "message": "Još $1 (do $2). Možeš dodavati stranice, ali ne i micati ih, otključavati ili mijenjati postavke."
+  },
+  "strictTitle": {
+    "message": "Strogi način"
+  },
+  "strictDesc": {
+    "message": "Zaključaj se na određeno vrijeme: bez otključavanja, brisanja stranica i mijenjanja postavki."
+  },
+  "lockFor": {
+    "message": "Zaključaj na"
+  },
+  "hours": {
+    "message": "sati"
+  },
+  "lockBtn": {
+    "message": "Zaključaj"
+  },
+  "lockConfirm": {
+    "message": "Sljedećih $1 h nećeš moći micati stranice, otključavati ih ni mijenjati postavke. Ovo se ne može poništiti. Nastaviti?"
+  },
+  "blockedSites": {
+    "message": "Blokirane stranice"
+  },
+  "sitePlaceholder": {
+    "message": "npr. reddit.com, instagram.com, youtube.com/shorts"
+  },
+  "add": {
+    "message": "Dodaj"
+  },
+  "invalidSite": {
+    "message": "To ne izgleda kao adresa stranice."
+  },
+  "alreadyListed": {
+    "message": "Već je na popisu."
+  },
+  "emptyList": {
+    "message": "Popis je prazan."
+  },
+  "remove": {
+    "message": "Ukloni"
+  },
+  "removeConfirm": {
+    "message": "Stvarno maknuti $1 s popisa?"
+  },
+  "unlockedFor": {
+    "message": "otključano još $1"
+  },
+  "unlocking": {
+    "message": "Otključavanje"
+  },
+  "waitSecondsLabel": {
+    "message": "Čekanje prije otključavanja (sekunde)"
+  },
+  "maxUnlockLabel": {
+    "message": "Najdulje otključavanje (minute)"
+  },
+  "perDayLabel": {
+    "message": "Otključavanja dnevno"
+  },
+  "phraseLabel": {
+    "message": "Rečenica koju moraš prepisati"
+  },
+  "schedule": {
+    "message": "Raspored"
+  },
+  "scheduleEnable": {
+    "message": "Blokiraj samo u odabrano vrijeme (inače uvijek)"
+  },
+  "from": {
+    "message": "od"
+  },
+  "to": {
+    "message": "do"
+  },
+  "scheduleHint": {
+    "message": "(može i preko ponoći, npr. 22:00 – 07:00)"
+  },
+  "save": {
+    "message": "Spremi postavke"
+  },
+  "saved": {
+    "message": "✓ Spremljeno"
+  },
+  "statsTitle": {
+    "message": "Statistika (zadnjih 7 dana)"
+  },
+  "noStats": {
+    "message": "Još nema blokiranih pokušaja. Bravo! 🎉"
+  },
+  "site": {
+    "message": "Stranica"
+  },
+  "unlocksToday": {
+    "message": "Otključavanja danas: $1/$2"
+  },
+  "backup": {
+    "message": "Sigurnosna kopija"
+  },
+  "backupDesc": {
+    "message": "Prenesi popis i postavke između Chromea i Bravea."
+  },
+  "exportJson": {
+    "message": "Izvezi JSON"
+  },
+  "importJson": {
+    "message": "Uvezi JSON"
+  },
+  "imported": {
+    "message": "✓ Uvezeno ($1 stranica, spojeno s postojećim popisom)."
+  },
+  "invalidFile": {
+    "message": "Neispravna datoteka."
+  },
+  "popupStrict": {
+    "message": "🔒 Strogi način još $1"
+  },
+  "outsideSchedule": {
+    "message": "Izvan rasporeda – blokiranje pauzirano"
+  },
+  "onListAs": {
+    "message": "Stranica je na popisu kao $1."
+  },
+  "blockSite": {
+    "message": "Blokiraj $1"
+  },
+  "popupToday": {
+    "message": "Danas: $1 blokiranih pokušaja · otključavanja $2/$3"
+  },
+  "unlockedLeft": {
+    "message": "$1 otključano još $2"
+  },
+  "blockNow": {
+    "message": "Blokiraj odmah"
+  },
+  "settingsLink": {
+    "message": "Postavke i statistika"
+  }
+}

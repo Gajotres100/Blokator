@@ -1,15 +1,6 @@
-import { getState, todayKey, isLocked, fmtDuration } from './common.js';
+import { getState, todayKey, isLocked, fmtDuration, t, localize } from './common.js';
 
-const QUOTES = [
-  'Ovo nije pauza. Ovo je navika.',
-  'Što si zapravo htio napraviti prije nego si otvorio ovu karticu?',
-  'Za pet minuta nećeš se sjetiti ničega što si tu pročitao.',
-  'Dosada je znak da ti mozak traži nešto bolje. Daj mu to.',
-  'Ustani, popij čašu vode, pa se vrati poslu.',
-  'Budući ti će ti biti zahvalan za ovih 30 minuta.',
-  'Feed je beskonačan. Tvoj dan nije.',
-  'Zatvori karticu i napravi jednu malu stvar s popisa.',
-];
+const QUOTES = [1, 2, 3, 4, 5, 6, 7, 8].map((i) => t(`quote${i}`));
 
 const params = new URLSearchParams(location.search);
 const site = params.get('s') || '';
@@ -17,8 +8,9 @@ const href = location.href;
 const target = href.includes('&u=') ? href.slice(href.indexOf('&u=') + 3) : '';
 const $ = (id) => document.getElementById(id);
 
-document.title = `Blokirano: ${site}`;
-$('site').textContent = site;
+localize();
+document.title = t('blockedTitle', site);
+$('heading').textContent = t('isBlocked', site);
 $('url').textContent = target;
 $('quote').textContent = QUOTES[Math.floor(Math.random() * QUOTES.length)];
 
@@ -41,7 +33,7 @@ $('back').onclick = () => (history.length > 1 ? history.back() : location.replac
   await chrome.storage.local.set({ stats });
   const n = stats[day][site];
   const total = Object.values(stats[day]).reduce((a, b) => a + b, 0);
-  $('count').textContent = `Danas si ovdje pokušao ući ${n}× (ukupno ${total} blokada danas).`;
+  $('count').textContent = t('attemptsToday', n, total);
 })();
 
 // Otključavanje s trenjem: čekanje → prepisivanje rečenice → ograničeno vrijeme
@@ -54,19 +46,20 @@ $('want').onclick = async () => {
   const used = st.unlockCount[todayKey()] || 0;
 
   if (isLocked(st)) {
-    body.innerHTML = `<p><span class="pill red">Strogi način</span></p>
-      <p>Sam si se zaključao još <b>${fmtDuration(st.lockUntil - Date.now())}</b>. Nema otključavanja. 💪</p>`;
+    body.innerHTML = '<p><span class="pill red"></span></p><p></p>';
+    body.querySelector('.pill').textContent = t('strictPill');
+    body.querySelectorAll('p')[1].textContent = t('strictNoUnlock', fmtDuration(st.lockUntil - Date.now()));
     return;
   }
   if (used >= s.maxUnlocksPerDay) {
-    body.innerHTML = `<p>Danas si već iskoristio sva otključavanja (${used}/${s.maxUnlocksPerDay}). Sutra je novi dan.</p>`;
+    body.innerHTML = '<p></p>';
+    body.firstChild.textContent = t('noUnlocksLeft', used, s.maxUnlocksPerDay);
     return;
   }
 
   let left = s.waitSeconds;
-  body.innerHTML = `<p class="muted small">Otključavanja danas: ${used}/${s.maxUnlocksPerDay}.
-    Pričekaj – vrijeme teče samo dok je ova kartica otvorena i vidljiva.</p>
-    <div id="timer">${left}</div>`;
+  body.innerHTML = `<p class="muted small"></p><div id="timer">${left}</div>`;
+  body.firstChild.textContent = t('waitInfo', used, s.maxUnlocksPerDay);
 
   const iv = setInterval(() => {
     if (document.hidden) return;
@@ -82,12 +75,12 @@ $('want').onclick = async () => {
       .map((m) => `<option value="${m}" ${m === Math.min(5, s.maxUnlockMinutes) ? 'selected' : ''}>${m} min</option>`)
       .join('');
     body.innerHTML = `
-      <p class="small muted">Prepiši rečenicu (lijepljenje ne radi):</p>
+      <p class="small muted">${t('typePhrase')}</p>
       <div id="phraseTarget"></div>
       <input id="phrase" autocomplete="off" spellcheck="false">
       <div class="row">
-        <label>Otključaj na <select id="minutes">${opts}</select></label>
-        <button class="primary" id="go" disabled>Otključaj</button>
+        <label>${t('unlockFor')} <select id="minutes">${opts}</select></label>
+        <button class="primary" id="go" disabled>${t('unlock')}</button>
       </div>
       <p class="error small" id="err"></p>`;
     $('phraseTarget').textContent = s.phrase;
@@ -99,7 +92,7 @@ $('want').onclick = async () => {
     $('go').onclick = async () => {
       $('go').disabled = true;
       const res = await chrome.runtime.sendMessage({ type: 'unlock', site, minutes: Number($('minutes').value) });
-      if (!res?.ok) { $('err').textContent = res?.error || 'Greška.'; return; }
+      if (!res?.ok) { $('err').textContent = res?.error || t('error'); return; }
       location.replace(target || `https://${site}`);
     };
   }

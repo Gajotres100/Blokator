@@ -16,8 +16,8 @@ import kotlin.reflect.KProperty
  * ili aplikacije s prefiksom "app:" ("app:com.reddit.frontpage").
  */
 class Store(ctx: Context) {
-    private val p: SharedPreferences =
-        ctx.applicationContext.getSharedPreferences("blokator", Context.MODE_PRIVATE)
+    private val app = ctx.applicationContext
+    private val p: SharedPreferences = app.getSharedPreferences("blokator", Context.MODE_PRIVATE)
 
     var sites: List<String>
         get() = readList("sites", listOf("reddit.com"))
@@ -31,7 +31,7 @@ class Store(ctx: Context) {
     var waitSeconds by intPref("waitSeconds", 30)
     var maxUnlockMinutes by intPref("maxUnlockMinutes", 10)
     var maxUnlocksPerDay by intPref("maxUnlocksPerDay", 3)
-    var phrase by stringPref("phrase", "Svjesno biram potrošiti ovo vrijeme umjesto da radim nešto korisno.")
+    var phrase by stringPref("phrase", app.getString(R.string.default_phrase))
     var schedEnabled by boolPref("schedEnabled", false)
     var schedStart by stringPref("schedStart", "08:00")
     var schedEnd by stringPref("schedEnd", "17:00")
@@ -64,9 +64,9 @@ class Store(ctx: Context) {
 
     /** Vraća poruku o grešci ili null ako je otključano. */
     fun tryUnlock(entry: String, minutes: Int): String? {
-        if (isLocked()) return "Strogi način je uključen – otključavanje nije moguće."
+        if (isLocked()) return app.getString(R.string.err_strict)
         val used = unlocksToday()
-        if (used >= maxUnlocksPerDay) return "Potrošio si sva današnja otključavanja."
+        if (used >= maxUnlocksPerDay) return app.getString(R.string.err_no_unlocks)
         val m = minutes.coerceIn(1, maxOf(1, maxUnlockMinutes))
         saveUnlocks(activeUnlocks() + (entry to System.currentTimeMillis() + m * 60_000L))
         p.edit().putString("unlockDay", today()).putInt("unlockN", used + 1).apply()

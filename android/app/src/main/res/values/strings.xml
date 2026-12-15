@@ -1,5 +1,84 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="app_name">Blokator</string>
-    <string name="a11y_description">Blokator čita adresnu traku preglednika i aktivnu aplikaciju kako bi blokirao stranice i aplikacije s tvog popisa. Ništa se ne sprema niti šalje s uređaja.</string>
+    <string name="app_name" translatable="false">Blokator</string>
+    <string name="a11y_description">Blokator reads the browser address bar and the active app to block sites and apps on your list. Nothing is stored or sent off the device.</string>
+    <string name="default_phrase">I am consciously choosing to waste this time instead of doing something useful.</string>
+    <string name="err_strict">Strict mode is on – unlocking is not possible.</string>
+    <string name="err_no_unlocks">You\'ve used all of today\'s unlocks.</string>
+    <string name="app_suffix">%1$s (app)</string>
+    <string name="is_blocked">%1$s is blocked</string>
+    <string name="attempts_today">You\'ve tried to open this %1$d× today.</string>
+    <string name="back_to_browser">Back to browser (new tab)</string>
+    <string name="home_screen">Home screen</string>
+    <string name="close_go_home">Close and go to home screen</string>
+    <string name="need_access">I really need access…</string>
+    <string name="strict_pill">🔒 Strict mode</string>
+    <string name="strict_no_unlock">You locked yourself for another %1$s. No unlocking. 💪</string>
+    <string name="no_unlocks_left">You\'ve already used all of today\'s unlocks (%1$d/%2$d). Tomorrow is a new day.</string>
+    <string name="wait_info">Unlocks today: %1$d/%2$d. Wait – the timer only runs while this screen is open.</string>
+    <string name="type_phrase">Type the sentence (pasting doesn\'t work):</string>
+    <string name="minutes_fmt">%1$d min</string>
+    <string name="unlock_for">Unlock for</string>
+    <string name="unlock">Unlock</string>
+    <string name="intro">Protection from yourself. reddit.com also blocks all subdomains, while youtube.com/shorts blocks only that part of the site.</string>
+    <string name="status_on">✅ Blocking is on</string>
+    <string name="outside_schedule">You\'re outside the schedule right now – blocking is paused.</string>
+    <string name="status_off">⚠️ Blocking is NOT on</string>
+    <string name="status_steps">1. Open Accessibility → Installed apps → Blokator and turn it on.\n2. If the switch is greyed out (Android 13+): App info → ⋮ (top right) → “Allow restricted settings”, then repeat step 1.</string>
+    <string name="btn_accessibility">Accessibility</string>
+    <string name="btn_app_info">App info</string>
+    <string name="strict_on_title">🔒 Strict mode is on</string>
+    <string name="strict_on_text">%1$s left. You can add sites and apps, but not remove them, unlock them or change settings.</string>
+    <string name="strict_title">Strict mode</string>
+    <string name="strict_desc">Lock yourself for a set time: no unlocking, removing from the list or changing settings.</string>
+    <string name="hours">hours</string>
+    <string name="lock">Lock</string>
+    <string name="lock_confirm">For the next %1$d h you won\'t be able to remove sites, unlock them or change settings. This can\'t be undone.</string>
+    <string name="blocked_sites">Blocked sites</string>
+    <string name="site_hint">e.g. reddit.com, youtube.com/shorts</string>
+    <string name="add">Add</string>
+    <string name="invalid_site">That doesn\'t look like a site address.</string>
+    <string name="already_listed">Already on the list.</string>
+    <string name="empty_list">The list is empty.</string>
+    <string name="blocked_apps">Blocked apps</string>
+    <string name="no_apps">None. Here you can block e.g. the Reddit or Instagram app.</string>
+    <string name="add_app">+ Add app</string>
+    <string name="block_other_browsers">Block unsupported browsers</string>
+    <string name="other_browsers_desc">Browsers whose address bar Blokator can\'t read are blocked entirely, so you can\'t use them to get around it.</string>
+    <string name="unlocked_for">unlocked for %1$s more</string>
+    <string name="remove">Remove</string>
+    <string name="remove_confirm">Really remove “%1$s” from the list?</string>
+    <string name="pick_app">Choose an app</string>
+    <string name="cancel">Cancel</string>
+    <string name="currently_unlocked">Currently unlocked</string>
+    <string name="unlocked_left">%1$s – %2$s left</string>
+    <string name="block_now">Block now</string>
+    <string name="stats_title">Statistics (last 7 days)</string>
+    <string name="no_stats">No blocked attempts yet. Well done! 🎉</string>
+    <string name="stats_row">today %1$d · 7 days %2$d</string>
+    <string name="unlocks_today">Unlocks today: %1$d/%2$d</string>
+    <string name="settings">Settings</string>
+    <string name="wait_label">Wait before unlocking (s)</string>
+    <string name="max_unlock_label">Longest unlock (min)</string>
+    <string name="per_day_label">Unlocks per day</string>
+    <string name="phrase_label">Sentence you have to type</string>
+    <string name="schedule">Schedule</string>
+    <string name="schedule_enable">Block only at selected times</string>
+    <string name="from">from</string>
+    <string name="to">to</string>
+    <string name="schedule_hint">Can span midnight, e.g. 22:00 – 07:00.</string>
+    <string name="save">Save settings</string>
+    <string name="saved">✓ Saved</string>
+    <string name="yes">Yes</string>
+    <string name="no">No</string>
+    <string-array name="quotes">
+        <item>This isn\'t a break. It\'s a habit.</item>
+        <item>What did you actually want to do before you opened this?</item>
+        <item>In five minutes you won\'t remember anything you read here.</item>
+        <item>Boredom is your brain asking for something better. Give it that.</item>
+        <item>Get up, drink a glass of water, then get back to work.</item>
+        <item>Future you will thank you for these 30 minutes.</item>
+        <item>The feed is endless. Your day is not.</item>
+        <item>Put the phone down and do one small thing from your list.</item>
+    </string-array>
 </resources>

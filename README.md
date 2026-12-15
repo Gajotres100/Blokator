@@ -21,6 +21,7 @@ Postoji i **Android aplikacija** s istim pravilima: pogledaj [`android/`](androi
 - **Statistika:** pokušaji po stranici za zadnjih 7 dana i broj blokada danas na ikoni.
 - **Popup:** blokiraj trenutnu stranicu jednim klikom ili prijevremeno prekini otključavanje.
 - **Izvoz i uvoz u JSON** za prijenos postavki između preglednika.
+- **Hrvatski i engleski:** jezik se bira prema jeziku preglednika (hrvatski → HR, sve ostalo → EN).
 
 ## Kako radi
 
