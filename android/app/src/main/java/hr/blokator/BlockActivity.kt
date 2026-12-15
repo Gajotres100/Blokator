@@ -23,6 +23,7 @@ class BlockActivity : Activity() {
     companion object {
         const val EXTRA_ENTRY = "entry"
         const val EXTRA_URL = "url"
+        const val EXTRA_BROWSER = "browser"
         @Volatile var visible = false
 
         private val QUOTES = listOf(
@@ -40,6 +41,7 @@ class BlockActivity : Activity() {
     private lateinit var store: Store
     private var entry = ""
     private var url = ""
+    private var browserPkg = ""
     private val handler = Handler(Looper.getMainLooper())
     private var secondsLeft = -1
     private var timerView: TextView? = null
@@ -57,7 +59,7 @@ class BlockActivity : Activity() {
         super.onCreate(savedInstanceState)
         store = Store(this)
         if (Build.VERSION.SDK_INT >= 33) {
-            onBackInvokedDispatcher.registerOnBackInvokedCallback(OnBackInvokedDispatcher.PRIORITY_DEFAULT) { goHome() }
+            onBackInvokedDispatcher.registerOnBackInvokedCallback(OnBackInvokedDispatcher.PRIORITY_DEFAULT) { leave() }
         }
         load(intent)
     }
@@ -69,7 +71,7 @@ class BlockActivity : Activity() {
     }
 
     @Deprecated("Deprecated in Java")
-    override fun onBackPressed() = goHome()
+    override fun onBackPressed() = leave()
 
     override fun onResume() {
         super.onResume()
@@ -88,6 +90,7 @@ class BlockActivity : Activity() {
         secondsLeft = -1
         entry = i.getStringExtra(EXTRA_ENTRY).orEmpty()
         url = i.getStringExtra(EXTRA_URL).orEmpty()
+        browserPkg = i.getStringExtra(EXTRA_BROWSER).orEmpty()
         build()
     }
 
@@ -113,7 +116,12 @@ class BlockActivity : Activity() {
             val n = store.blocksOn(Store.today(), entry)
             label("Danas si ovdje pokušao ući ${n}×.", 14f, C.MUTED).apply { gravity = Gravity.CENTER }.gap(16)
 
-            btn("Zatvori i idi na početni zaslon", primary = true) { goHome() }.gap(28)
+            if (browserPkg.isNotEmpty()) {
+                btn("Natrag u preglednik (nova kartica)", primary = true) { leave() }.gap(28)
+                btn("Početni zaslon") { goHome() }.gap(10)
+            } else {
+                btn("Zatvori i idi na početni zaslon", primary = true) { goHome() }.gap(28)
+            }
             link("Ipak trebam pristup…") { v ->
                 v.visibility = android.view.View.GONE
                 showUnlock()
@@ -192,6 +200,24 @@ class BlockActivity : Activity() {
             }
         })
         input.requestFocus()
+    }
+
+    /** U pregledniku otvori neutralnu stranicu (ista kartica za Blokator, da se ne gomilaju), inače početni zaslon. */
+    private fun leave() {
+        if (browserPkg.isNotEmpty()) {
+            val safe = if (browserPkg.startsWith("com.brave")) "https://search.brave.com" else "https://www.google.com"
+            val i = Intent(Intent.ACTION_VIEW, android.net.Uri.parse(safe))
+                .setPackage(browserPkg)
+                .putExtra(android.provider.Browser.EXTRA_APPLICATION_ID, packageName)
+                .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+            try {
+                startActivity(i)
+                finish()
+                return
+            } catch (_: android.content.ActivityNotFoundException) {
+            }
+        }
+        goHome()
     }
 
     private fun goHome() {

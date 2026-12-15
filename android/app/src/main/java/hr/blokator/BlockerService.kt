@@ -73,13 +73,14 @@ class BlockerService : AccessibilityService() {
         for (id in ids) {
             val node = root.findAccessibilityNodeInfosByViewId("$pkg:id/$id").firstOrNull() ?: continue
             if (node.isFocused) return // korisnik upravo tipka u adresnu traku
+            if (!node.isVisibleToUser) continue // npr. pregled kartica
             val text = node.text?.toString() ?: continue
             val entry = sites.firstOrNull { Rules.matches(it, text) } ?: return
-            return block(entry, text)
+            return block(entry, text, pkg)
         }
     }
 
-    private fun block(entry: String, url: String) {
+    private fun block(entry: String, url: String, browserPkg: String = "") {
         val now = SystemClock.elapsedRealtime()
         if (entry == lastEntry && now - lastLaunch < 2_000) return
         lastEntry = entry
@@ -89,6 +90,7 @@ class BlockerService : AccessibilityService() {
             Intent(this, BlockActivity::class.java)
                 .putExtra(BlockActivity.EXTRA_ENTRY, entry)
                 .putExtra(BlockActivity.EXTRA_URL, url)
+                .putExtra(BlockActivity.EXTRA_BROWSER, browserPkg)
                 .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TOP or Intent.FLAG_ACTIVITY_NO_ANIMATION)
         )
     }
