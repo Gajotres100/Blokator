@@ -2,6 +2,8 @@
 
 Ekstenzija za Chrome i Brave (Manifest V3) koja blokira stranice koje ti kradu vrijeme. Zaštita od samog sebe.
 
+Postoji i **Android aplikacija** s istim pravilima: pogledaj [`android/`](android/README.md).
+
 ## Instalacija
 
 1. Otvori `chrome://extensions` (u Braveu `brave://extensions`).
