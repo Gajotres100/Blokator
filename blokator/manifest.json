@@ -1,0 +1,20 @@
+{
+  "manifest_version": 3,
+  "name": "Blokator",
+  "version": "1.0.0",
+  "description": "Blokira stranice koje ti kradu vrijeme. Zaštita od samog sebe.",
+  "permissions": ["storage", "declarativeNetRequest", "alarms", "tabs", "webNavigation"],
+  "host_permissions": ["<all_urls>"],
+  "background": { "service_worker": "background.js", "type": "module" },
+  "action": {
+    "default_popup": "popup.html",
+    "default_title": "Blokator",
+    "default_icon": { "16": "icons/16.png", "32": "icons/32.png", "48": "icons/48.png" }
+  },
+  "options_page": "options.html",
+  "icons": { "16": "icons/16.png", "32": "icons/32.png", "48": "icons/48.png", "128": "icons/128.png" },
+  "web_accessible_resources": [
+    { "resources": ["blocked.html", "blocked.js", "common.js", "style.css"], "matches": ["<all_urls>"] }
+  ],
+  "incognito": "spanning"
+}
