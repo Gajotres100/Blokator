@@ -87,6 +87,17 @@ class MainActivity : Activity() {
         return enabled.split(':').any { ComponentName.unflattenFromString(it) == me }
     }
 
+    // Google Play: istaknuto objašnjenje i pristanak prije uključivanja Accessibility servisa.
+    private fun showA11yDisclosure() {
+        AlertDialog.Builder(this)
+            .setTitle(R.string.disclosure_title)
+            .setMessage(R.string.disclosure_text)
+            .setCancelable(false)
+            .setPositiveButton(R.string.disclosure_agree) { _, _ -> startActivity(Intent(Settings.ACTION_ACCESSIBILITY_SETTINGS)) }
+            .setNegativeButton(R.string.disclosure_decline, null)
+            .show()
+    }
+
     private fun statusCard() = top.card {
         if (isServiceEnabled()) {
             label(getString(R.string.status_on), 16f, C.OK, bold = true)
@@ -95,7 +106,7 @@ class MainActivity : Activity() {
             label(getString(R.string.status_off), 16f, C.ERROR, bold = true)
             label(getString(R.string.status_steps), 13f, C.MUTED).gap(6)
             hbox {
-                btn(getString(R.string.btn_accessibility), primary = true) { startActivity(Intent(Settings.ACTION_ACCESSIBILITY_SETTINGS)) }
+                btn(getString(R.string.btn_accessibility), primary = true) { showA11yDisclosure() }
                 btn(getString(R.string.btn_app_info)) {
                     startActivity(Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, Uri.parse("package:$packageName")))
                 }.marginStart(8)

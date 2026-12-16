@@ -81,4 +81,8 @@
         <item>The feed is endless. Your day is not.</item>
         <item>Put the phone down and do one small thing from your list.</item>
     </string-array>
+    <string name="disclosure_title">How Blokator uses Accessibility</string>
+    <string name="disclosure_text">Blokator uses the Android Accessibility Service to block the sites and apps on your list.\n\n• It reads the web address in your browser\'s address bar and the name of the app currently open.\n• This is compared with your block list only on this device. If it matches, the block screen is shown.\n• Nothing is stored, logged or sent anywhere. The app does not even have Internet access.\n• It does not read passwords, messages or other screen content.\n\nYou can turn it off at any time in Settings → Accessibility.\n\nTap “Agree”, then in the list find Blokator and turn it on.</string>
+    <string name="disclosure_agree">Agree</string>
+    <string name="disclosure_decline">No thanks</string>
 </resources>

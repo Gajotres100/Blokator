@@ -80,4 +80,8 @@
         <item>Feed je beskonačan. Tvoj dan nije.</item>
         <item>Spusti mobitel i napravi jednu malu stvar s popisa.</item>
     </string-array>
+    <string name="disclosure_title">Kako Blokator koristi Pristupačnost</string>
+    <string name="disclosure_text">Blokator koristi Androidov servis Pristupačnosti (Accessibility) da blokira stranice i aplikacije s tvog popisa.\n\n• Čita web adresu u adresnoj traci preglednika i naziv trenutno otvorene aplikacije.\n• To se samo na ovom uređaju uspoređuje s tvojim popisom. Ako se podudara, prikaže se ekran blokade.\n• Ništa se ne sprema, ne bilježi niti šalje. Aplikacija nema ni pristup internetu.\n• Ne čita lozinke, poruke ni drugi sadržaj ekrana.\n\nIsključiti ga možeš bilo kad u Postavke → Pristupačnost.\n\nDodirni „Slažem se”, zatim na popisu pronađi Blokator i uključi ga.</string>
+    <string name="disclosure_agree">Slažem se</string>
+    <string name="disclosure_decline">Ne, hvala</string>
 </resources>
