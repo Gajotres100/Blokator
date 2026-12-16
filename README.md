@@ -26,3 +26,7 @@ Postoji i **Android aplikacija** s istim pravilima: pogledaj [`android/`](androi
 ## Kako radi
 
 Pravila blokiranja su dinamička `declarativeNetRequest` pravila koja preusmjeravaju na `blocked.html`. Service worker ([`background.js`](blokator/background.js)) ih ponovno složi pri svakoj promjeni popisa, postavki ili otključavanja te svake minute (zbog rasporeda i isteka otključavanja).
+
+## Licenca
+
+[MIT](LICENSE): slobodno koristi, mijenjaj i dijeli, uz zadržavanje obavijesti o autorskim pravima.
