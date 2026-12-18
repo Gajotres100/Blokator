@@ -31,7 +31,23 @@ class Store(ctx: Context) {
     var waitSeconds by intPref("waitSeconds", 30)
     var maxUnlockMinutes by intPref("maxUnlockMinutes", 10)
     var maxUnlocksPerDay by intPref("maxUnlocksPerDay", 3)
-    var phrase by stringPref("phrase", app.getString(R.string.default_phrase))
+    /**
+     * Rečenica za otključavanje. Zadana rečenica (na bilo kojem jeziku) se ne sprema doslovno,
+     * nego se uvijek prikazuje na trenutnom jeziku aplikacije. Spremaju se samo vlastite rečenice.
+     */
+    var phrase: String
+        get() = p.getString("phrase", null)?.takeUnless { it in defaultPhrases() }
+            ?: app.getString(R.string.default_phrase)
+        set(v) {
+            if (v in defaultPhrases()) p.edit().remove("phrase").apply()
+            else p.edit().putString("phrase", v).apply()
+        }
+
+    private fun defaultPhrases(): Set<String> = listOf("en", "hr").map { tag ->
+        val cfg = android.content.res.Configuration(app.resources.configuration)
+        cfg.setLocale(Locale.forLanguageTag(tag))
+        app.createConfigurationContext(cfg).getString(R.string.default_phrase)
+    }.toSet()
     var schedEnabled by boolPref("schedEnabled", false)
     var schedStart by stringPref("schedStart", "08:00")
     var schedEnd by stringPref("schedEnd", "17:00")
