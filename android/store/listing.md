@@ -104,4 +104,4 @@ Dostupno na hrvatskom i engleskom.
 |---|---|
 | App icon (512×512) | `icon-512.png` |
 | Feature graphic (1024×500) | `feature-1024x500.png` |
-| Phone screenshots (9:16, 1080×1920) | `screenshots/1-main.png` … `screenshots/6-unlock.png` |
+| Phone screenshots (9:16, 1080×1920) | `screenshots/1-home.png` … `screenshots/7-unlock.png` |
