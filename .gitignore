@@ -4,3 +4,4 @@ Thumbs.db
 *.crx
 *.pem
 android/store/*.mp4
+store-chrome/*.zip
