@@ -63,7 +63,7 @@
     "message": "Strict mode"
   },
   "strictNoUnlock": {
-    "message": "You locked yourself for another $1. No unlocking. 💪"
+    "message": "You locked yourself for another $1. No unlocking."
   },
   "noUnlocksLeft": {
     "message": "You've already used all of today's unlocks ($1/$2). Tomorrow is a new day."
@@ -90,7 +90,7 @@
     "message": "Protection from yourself. reddit.com also blocks all subdomains (old.reddit.com…), while youtube.com/shorts blocks only that part of the site."
   },
   "strictOnTitle": {
-    "message": "🔒 Strict mode is on"
+    "message": "Strict mode is on"
   },
   "strictOnText": {
     "message": "$1 left (until $2). You can add sites, but not remove them, unlock them or change settings."
@@ -144,10 +144,10 @@
     "message": "Unlocking"
   },
   "waitSecondsLabel": {
-    "message": "Wait before unlocking (seconds)"
+    "message": "Wait before unlocking"
   },
   "maxUnlockLabel": {
-    "message": "Longest unlock (minutes)"
+    "message": "Longest unlock"
   },
   "perDayLabel": {
     "message": "Unlocks per day"
@@ -159,7 +159,7 @@
     "message": "Schedule"
   },
   "scheduleEnable": {
-    "message": "Block only at selected times (otherwise always)"
+    "message": "Block only at selected times"
   },
   "from": {
     "message": "from"
@@ -168,19 +168,19 @@
     "message": "to"
   },
   "scheduleHint": {
-    "message": "(can span midnight, e.g. 22:00 – 07:00)"
+    "message": "Can span midnight, e.g. 22:00 – 07:00."
   },
   "save": {
     "message": "Save settings"
   },
   "saved": {
-    "message": "✓ Saved"
+    "message": "Saved"
   },
   "statsTitle": {
     "message": "Statistics (last 7 days)"
   },
   "noStats": {
-    "message": "No blocked attempts yet. Well done! 🎉"
+    "message": "No blocked attempts yet. Well done!"
   },
   "site": {
     "message": "Site"
@@ -201,13 +201,13 @@
     "message": "Import JSON"
   },
   "imported": {
-    "message": "✓ Imported ($1 sites, merged with the existing list)."
+    "message": "Imported ($1 sites, merged with the existing list)."
   },
   "invalidFile": {
     "message": "Invalid file."
   },
   "popupStrict": {
-    "message": "🔒 Strict mode for $1 more"
+    "message": "Strict mode for $1 more"
   },
   "outsideSchedule": {
     "message": "Outside schedule – blocking paused"
@@ -229,5 +229,41 @@
   },
   "settingsLink": {
     "message": "Settings and statistics"
+  },
+  "statusOn": {
+    "message": "Blocking is on"
+  },
+  "statusSummary": {
+    "message": "Sites on the list: $1"
+  },
+  "blockedTodayLabel": {
+    "message": "Blocked today"
+  },
+  "unlocksTodayLabel": {
+    "message": "Unlocks today"
+  },
+  "last7Days": {
+    "message": "Last 7 days"
+  },
+  "bySite": {
+    "message": "By site"
+  },
+  "settingsTitle": {
+    "message": "Settings"
+  },
+  "autoSaved": {
+    "message": "Changes are saved automatically."
+  },
+  "settingsLocked": {
+    "message": "Settings are locked while strict mode is on."
+  },
+  "hoursFmt": {
+    "message": "$1 h"
+  },
+  "secondsFmt": {
+    "message": "$1 s"
+  },
+  "minutesFmt": {
+    "message": "$1 min"
   }
 }

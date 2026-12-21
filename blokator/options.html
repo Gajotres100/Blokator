@@ -5,85 +5,92 @@
   <title>Blokator</title>
   <link rel="stylesheet" href="style.css">
   <style>
-    main { width: min(760px, 100%); margin: 0 auto; padding: 32px 20px 64px; }
-    header { margin-bottom: 24px; }
-    section { margin-bottom: 18px; }
-    #sites { list-style: none; padding: 0; margin: 0; }
-    #sites li {
-      display: flex; justify-content: space-between; align-items: center; gap: 10px;
-      padding: 8px 0; border-bottom: 1px solid var(--line);
-    }
-    #sites li:last-child { border-bottom: none; }
-    #newSite { flex: 1; min-width: 220px; }
-    .grid { display: grid; grid-template-columns: 1fr 120px; gap: 10px 16px; align-items: center; }
-    .grid input { width: 100%; }
-    #phraseInput { width: 100%; }
-    .days label { display: inline-flex; gap: 4px; align-items: center; margin-right: 10px; }
-    table { width: 100%; border-collapse: collapse; font-size: 13px; font-variant-numeric: tabular-nums; }
-    th, td { padding: 6px 8px; text-align: right; border-bottom: 1px solid var(--line); }
-    th:first-child, td:first-child { text-align: left; }
-    .lockbox.on { border-color: #6a2d26; }
+    main { width: min(720px, 100%); margin: 0 auto; padding: 32px 20px 64px; display: flex; flex-direction: column; gap: 16px; }
+    header { display: flex; align-items: center; gap: 12px; }
+    header .icon { color: var(--primary); }
+    header h1 { font-size: 28px; font-weight: 400; }
+    .intro { margin-top: -4px; }
+    h2 { display: flex; align-items: center; gap: 8px; }
+    h2 .icon { width: 20px; height: 20px; }
+    #addForm { display: flex; gap: 12px; }
+    #newSite { flex: 1; min-width: 0; }
+    .setting { display: grid; grid-template-columns: 24px 1fr auto; gap: 4px 16px; align-items: center; }
+    .setting .icon { color: var(--on-surface-variant); }
+    .setting input[type=range] { grid-column: 2 / 4; }
+    .times { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
+    .bars { display: flex; align-items: flex-end; gap: 10px; height: 170px; }
+    .bars .col { flex: 1; display: flex; flex-direction: column; align-items: center; height: 100%; }
+    .bars .n { font-size: 12px; color: var(--on-surface-variant); }
+    .bars .area { flex: 1; width: 100%; display: flex; align-items: flex-end; margin: 4px 0 6px; }
+    .bars .bar { width: 100%; border-radius: 8px; background: var(--primary-container); min-height: 4px; }
+    .bars .col.today .bar { background: var(--primary); }
+    .bars .d { font-size: 12px; }
+    .bars .col.today .d { font-weight: 500; }
+    .status { display: flex; align-items: center; gap: 16px; }
+    .status .circle { width: 48px; height: 48px; }
   </style>
 </head>
 <body>
 <main>
-  <header>
-    <h1>🛑 Blokator</h1>
-    <p class="muted" data-i18n="optionsIntro"></p>
-  </header>
+  <header><span data-icon="shield" data-size="32"></span><h1>Blokator</h1></header>
+  <p class="muted intro" data-i18n="optionsIntro"></p>
 
-  <section class="panel lockbox" id="lockbox"></section>
+  <section class="card" id="lockbox"></section>
 
-  <section class="panel stack">
-    <h2 data-i18n="blockedSites"></h2>
-    <form class="row" id="addForm">
+  <section class="card">
+    <h2 data-icon="globe" data-i18n-after="blockedSites"></h2>
+    <form id="addForm">
       <input id="newSite" data-i18n-placeholder="sitePlaceholder">
-      <button class="primary" data-i18n="add"></button>
+      <button data-icon="add" data-size="20"><span data-i18n="add"></span></button>
     </form>
-    <p class="error small" id="addErr"></p>
-    <ul id="sites"></ul>
+    <p class="error" id="addErr"></p>
+    <ul class="list" id="sites"></ul>
   </section>
 
-  <section class="panel stack">
-    <h2 data-i18n="unlocking"></h2>
-    <div class="grid">
-      <label for="waitSeconds" data-i18n="waitSecondsLabel"></label>
-      <input type="number" id="waitSeconds" min="0" max="600">
-      <label for="maxUnlockMinutes" data-i18n="maxUnlockLabel"></label>
-      <input type="number" id="maxUnlockMinutes" min="1" max="120">
-      <label for="maxUnlocksPerDay" data-i18n="perDayLabel"></label>
-      <input type="number" id="maxUnlocksPerDay" min="0" max="50">
+  <section class="card">
+    <h2 data-icon="timer" data-i18n-after="unlocking"></h2>
+    <div class="setting">
+      <span data-icon="timer" data-size="20"></span><span data-i18n="waitSecondsLabel"></span><span class="badge" id="waitV"></span>
+      <input type="range" id="waitSeconds" min="0" max="300" step="5">
     </div>
-    <label for="phraseInput" class="small muted" data-i18n="phraseLabel"></label>
-    <input id="phraseInput">
-  </section>
-
-  <section class="panel stack">
-    <h2 data-i18n="schedule"></h2>
-    <label class="row"><input type="checkbox" id="schEnabled"> <span data-i18n="scheduleEnable"></span></label>
-    <div class="days" id="days"></div>
-    <div class="row">
-      <span data-i18n="from"></span> <input type="time" id="schStart"> <span data-i18n="to"></span> <input type="time" id="schEnd">
-      <span class="muted small" data-i18n="scheduleHint"></span>
+    <div class="setting">
+      <span data-icon="open" data-size="20"></span><span data-i18n="maxUnlockLabel"></span><span class="badge" id="maxV"></span>
+      <input type="range" id="maxUnlockMinutes" min="1" max="60" step="1">
     </div>
+    <div class="setting">
+      <span data-icon="lock" data-size="20"></span><span data-i18n="perDayLabel"></span><span class="badge" id="perV"></span>
+      <input type="range" id="maxUnlocksPerDay" min="0" max="10" step="1">
+    </div>
+    <label class="small muted" for="phraseInput" data-i18n="phraseLabel"></label>
+    <textarea id="phraseInput" rows="2"></textarea>
   </section>
 
-  <div class="row" style="margin-bottom:18px">
-    <button class="primary" id="save" data-i18n="save"></button>
-    <span class="small" id="saveMsg"></span>
-  </div>
+  <section class="card">
+    <h2 data-icon="schedule" data-i18n-after="schedule"></h2>
+    <div class="spread">
+      <div><div data-i18n="scheduleEnable"></div><div class="small muted" data-i18n="scheduleHint"></div></div>
+      <input type="checkbox" class="switch" id="schEnabled">
+    </div>
+    <div class="chips" id="days"></div>
+    <div class="times">
+      <span data-i18n="from"></span><input type="time" id="schStart">
+      <span data-i18n="to"></span><input type="time" id="schEnd">
+    </div>
+    <p class="small muted" id="saveMsg" data-i18n="autoSaved"></p>
+  </section>
 
-  <section class="panel stack">
-    <h2 data-i18n="statsTitle"></h2>
+  <section class="card">
+    <h2 data-icon="chart" data-i18n-after="last7Days"></h2>
+    <div class="bars" id="bars"></div>
     <div id="stats"></div>
   </section>
 
-  <section class="panel stack">
-    <h2 data-i18n="backup"></h2>
+  <section class="card">
+    <h2 data-icon="download" data-i18n-after="backup"></h2>
     <p class="muted small" data-i18n="backupDesc"></p>
     <div class="row">
-      <button id="export" data-i18n="exportJson"></button>
-      <button id="importBtn" data-i18n="importJson"></button>
+      <button class="tonal" id="export" data-icon="download" data-size="18"><span data-i18n="exportJson"></span></button>
+      <button class="tonal" id="importBtn" data-icon="upload" data-size="18"><span data-i18n="importJson"></span></button>
       <input type="file" id="importFile" accept=".json,application/json" hidden>
     </div>
     <p class="small" id="importMsg"></p>

@@ -5,38 +5,43 @@
   <title>Blokator</title>
   <link rel="stylesheet" href="style.css">
   <style>
-    body { min-height: 100vh; display: grid; place-items: center; padding: 24px; }
-    main { width: min(560px, 100%); text-align: center; }
-    .icon { font-size: 64px; line-height: 1; margin-bottom: 12px; }
-    h1 { font-size: 30px; }
-    .site { color: var(--accent); }
-    .quote { font-size: 19px; margin: 24px 0; color: var(--text); font-style: italic; }
-    .count { font-size: 14px; }
-    .actions { justify-content: center; margin-top: 28px; }
-    #unlock { margin-top: 28px; text-align: left; display: none; }
-    #timer { font-size: 42px; font-weight: 700; text-align: center; font-variant-numeric: tabular-nums; }
-    #phraseTarget { user-select: none; background: #262a31; padding: 10px 12px; border-radius: 8px; }
+    body { min-height: 100vh; display: grid; place-items: center; padding: 32px 20px; }
+    main { width: min(520px, 100%); display: flex; flex-direction: column; align-items: center; text-align: center; }
+    .hero { width: 104px; height: 104px; background: var(--error-container); color: var(--on-error-container); margin-bottom: 24px; }
+    h1 { font-size: 32px; font-weight: 400; }
+    .url { word-break: break-all; font-size: 13px; margin-top: 6px; }
+    .quote { margin-top: 28px; width: 100%; font-size: 18px; font-style: italic; padding: 24px; }
+    #count { margin-top: 16px; }
+    .actions { display: flex; flex-direction: column; gap: 10px; width: 100%; margin-top: 32px; }
+    #want { margin-top: 12px; }
+    #unlock { width: 100%; margin-top: 16px; display: none; background: var(--sc-high); }
+    #unlock > * + * { margin-top: 14px; }
+    .ring { position: relative; width: 150px; height: 150px; margin: 8px auto 0; }
+    .ring svg { width: 100%; height: 100%; transform: rotate(-90deg); }
+    .ring circle { fill: none; stroke-width: 10; }
+    .ring .track { stroke: var(--secondary-container); }
+    .ring .bar { stroke: var(--primary); stroke-linecap: round; transition: stroke-dashoffset 1s linear; }
+    .ring .num { position: absolute; inset: 0; display: grid; place-items: center; font-size: 48px; font-variant-numeric: tabular-nums; }
+    #phraseTarget { user-select: none; background: var(--sc-highest); padding: 16px; border-radius: 16px; text-align: left; }
     #phrase { width: 100%; }
-    .url { word-break: break-all; font-size: 12px; margin-top: 6px; }
+    .chips { justify-content: center; }
   </style>
 </head>
 <body>
   <main>
-    <div class="icon">🛑</div>
+    <div class="circle hero" data-icon="block" data-size="56"></div>
     <h1 id="heading"></h1>
     <div class="muted url" id="url"></div>
-    <p class="quote" id="quote"></p>
-    <p class="muted count" id="count"></p>
+    <div class="card quote" id="quote"></div>
+    <p class="muted" id="count"></p>
 
-    <div class="row actions">
-      <button class="primary" id="close" data-i18n="closeTab"></button>
-      <button class="ghost" id="back" data-i18n="back"></button>
+    <div class="actions">
+      <button class="big" id="close" data-i18n="closeTab"></button>
+      <button class="big tonal" id="back" data-i18n="back"></button>
     </div>
-    <p style="margin-top:22px"><button class="link small" id="want" data-i18n="needAccess"></button></p>
+    <button class="text" id="want" data-i18n="needAccess"></button>
 
-    <section class="panel stack" id="unlock">
-      <div id="unlockBody"></div>
-    </section>
+    <section class="card" id="unlock"></section>
   </main>
   <script type="module" src="blocked.js"></script>
 </body>

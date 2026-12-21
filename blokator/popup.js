@@ -1,7 +1,8 @@
-import { getState, normalizeEntry, findEntry, todayKey, isLocked, fmtDuration, isScheduleActive, t, localize } from './common.js';
+import { getState, normalizeEntry, findEntry, todayKey, isLocked, fmtDuration, isScheduleActive, t, localize, icon, el, avatar, fillIcons } from './common.js';
 
 const $ = (id) => document.getElementById(id);
 localize();
+fillIcons();
 $('opts').onclick = () => chrome.runtime.openOptionsPage();
 
 async function render() {
@@ -9,11 +10,18 @@ async function render() {
   const [tab] = await chrome.tabs.query({ active: true, currentWindow: true });
   const now = Date.now();
 
-  const lock = $('lock');
-  lock.replaceChildren();
-  const pill = (cls, text) => Object.assign(document.createElement('span'), { className: cls, textContent: text });
-  if (isLocked(st)) lock.append(pill('pill red', t('popupStrict', fmtDuration(st.lockUntil - now))));
-  else if (!isScheduleActive(st.settings.schedule)) lock.append(pill('pill', t('outsideSchedule')));
+  // Status
+  const status = $('status');
+  const locked = isLocked(st);
+  const paused = !isScheduleActive(st.settings.schedule);
+  status.className = 'card ' + (locked ? 'tertiary' : 'primary');
+  const circle = el('div', { className: 'circle' }, icon(locked ? 'lock' : paused ? 'schedule' : 'shield', 24));
+  circle.style.background = locked ? 'var(--on-tertiary-container)' : 'var(--primary)';
+  circle.style.color = locked ? 'var(--tertiary-container)' : 'var(--on-primary)';
+  const title = locked ? t('popupStrict', fmtDuration(st.lockUntil - now)) : paused ? t('outsideSchedule') : t('statusOn');
+  status.replaceChildren(circle, el('div', {},
+    el('div', { className: 't' }, title),
+    el('div', { className: 'small' }, t('statusSummary', st.sites.length))));
 
   // Trenutna stranica
   const cur = $('current');
@@ -24,11 +32,10 @@ async function render() {
   if (entry) {
     const existing = findEntry(st.sites, url);
     if (existing) {
-      cur.append(Object.assign(document.createElement('p'), { className: 'small', textContent: t('onListAs', existing) }));
+      cur.append(el('div', { className: 'card' }, el('div', { className: 'row' }, avatar(existing),
+        el('div', { className: 'small' }, t('onListAs', existing)))));
     } else {
-      const btn = document.createElement('button');
-      btn.className = 'primary full';
-      btn.textContent = t('blockSite', entry);
+      const btn = el('button', { className: 'big' }, icon('block', 20), t('blockSite', entry));
       btn.onclick = async () => {
         await chrome.storage.local.set({ sites: [...st.sites, entry] });
         window.close();
@@ -38,24 +45,21 @@ async function render() {
   }
 
   const today = st.stats[todayKey()] || {};
-  const total = Object.values(today).reduce((a, b) => a + b, 0);
-  $('today').textContent = t('popupToday', total, st.unlockCount[todayKey()] || 0, st.settings.maxUnlocksPerDay);
+  $('blockedToday').textContent = Object.values(today).reduce((a, b) => a + b, 0);
+  $('unlocksToday').textContent = `${st.unlockCount[todayKey()] || 0}/${st.settings.maxUnlocksPerDay}`;
 
   // Aktivna otključavanja
   const active = Object.entries(st.unlocks).filter(([, exp]) => exp > now);
   const box = $('unlocked');
   box.replaceChildren();
   if (active.length) {
-    const ul = document.createElement('ul');
+    const ul = el('ul', { className: 'list' });
     for (const [site, exp] of active) {
-      const li = document.createElement('li');
-      li.append(Object.assign(document.createElement('span'), { className: 'small', textContent: t('unlockedLeft', site, fmtDuration(exp - now)) }));
-      const b = document.createElement('button');
-      b.className = 'small';
-      b.textContent = t('blockNow');
+      const b = el('button', { className: 'text', textContent: t('blockNow') });
       b.onclick = async () => { await chrome.runtime.sendMessage({ type: 'relock', site }); render(); };
-      li.append(b);
-      ul.append(li);
+      ul.append(el('li', {}, avatar(site),
+        el('div', { className: 'grow' }, el('div', { className: 'title' }, site),
+          el('div', { className: 'sub' }, t('unlockedFor', fmtDuration(exp - now)))), b));
     }
     box.append(ul);
   }

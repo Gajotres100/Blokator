@@ -63,7 +63,7 @@
     "message": "Strogi način"
   },
   "strictNoUnlock": {
-    "message": "Sam si se zaključao još $1. Nema otključavanja. 💪"
+    "message": "Sam si se zaključao još $1. Nema otključavanja."
   },
   "noUnlocksLeft": {
     "message": "Danas si već iskoristio sva otključavanja ($1/$2). Sutra je novi dan."
@@ -90,7 +90,7 @@
     "message": "Zaštita od samog sebe. Unos reddit.com blokira i sve poddomene (old.reddit.com…), a youtube.com/shorts samo taj dio stranice."
   },
   "strictOnTitle": {
-    "message": "🔒 Strogi način je uključen"
+    "message": "Strogi način je uključen"
   },
   "strictOnText": {
     "message": "Još $1 (do $2). Možeš dodavati stranice, ali ne i micati ih, otključavati ili mijenjati postavke."
@@ -144,10 +144,10 @@
     "message": "Otključavanje"
   },
   "waitSecondsLabel": {
-    "message": "Čekanje prije otključavanja (sekunde)"
+    "message": "Čekanje prije otključavanja"
   },
   "maxUnlockLabel": {
-    "message": "Najdulje otključavanje (minute)"
+    "message": "Najdulje otključavanje"
   },
   "perDayLabel": {
     "message": "Otključavanja dnevno"
@@ -159,7 +159,7 @@
     "message": "Raspored"
   },
   "scheduleEnable": {
-    "message": "Blokiraj samo u odabrano vrijeme (inače uvijek)"
+    "message": "Blokiraj samo u odabrano vrijeme"
   },
   "from": {
     "message": "od"
@@ -168,19 +168,19 @@
     "message": "do"
   },
   "scheduleHint": {
-    "message": "(može i preko ponoći, npr. 22:00 – 07:00)"
+    "message": "Može i preko ponoći, npr. 22:00 – 07:00."
   },
   "save": {
     "message": "Spremi postavke"
   },
   "saved": {
-    "message": "✓ Spremljeno"
+    "message": "Spremljeno"
   },
   "statsTitle": {
     "message": "Statistika (zadnjih 7 dana)"
   },
   "noStats": {
-    "message": "Još nema blokiranih pokušaja. Bravo! 🎉"
+    "message": "Još nema blokiranih pokušaja. Bravo!"
   },
   "site": {
     "message": "Stranica"
@@ -201,13 +201,13 @@
     "message": "Uvezi JSON"
   },
   "imported": {
-    "message": "✓ Uvezeno ($1 stranica, spojeno s postojećim popisom)."
+    "message": "Uvezeno ($1 stranica, spojeno s postojećim popisom)."
   },
   "invalidFile": {
     "message": "Neispravna datoteka."
   },
   "popupStrict": {
-    "message": "🔒 Strogi način još $1"
+    "message": "Strogi način još $1"
   },
   "outsideSchedule": {
     "message": "Izvan rasporeda – blokiranje pauzirano"
@@ -229,5 +229,41 @@
   },
   "settingsLink": {
     "message": "Postavke i statistika"
+  },
+  "statusOn": {
+    "message": "Blokiranje je uključeno"
+  },
+  "statusSummary": {
+    "message": "Stranica na popisu: $1"
+  },
+  "blockedTodayLabel": {
+    "message": "Blokirano danas"
+  },
+  "unlocksTodayLabel": {
+    "message": "Otključavanja danas"
+  },
+  "last7Days": {
+    "message": "Zadnjih 7 dana"
+  },
+  "bySite": {
+    "message": "Po stranici"
+  },
+  "settingsTitle": {
+    "message": "Postavke"
+  },
+  "autoSaved": {
+    "message": "Promjene se spremaju automatski."
+  },
+  "settingsLocked": {
+    "message": "Postavke su zaključane dok je strogi način uključen."
+  },
+  "hoursFmt": {
+    "message": "$1 h"
+  },
+  "secondsFmt": {
+    "message": "$1 s"
+  },
+  "minutesFmt": {
+    "message": "$1 min"
   }
 }

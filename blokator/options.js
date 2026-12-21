@@ -1,17 +1,17 @@
-import { getState, normalizeEntry, todayKey, isLocked, fmtDuration, t, uiLang, localize } from './common.js';
+import { getState, normalizeEntry, todayKey, isLocked, fmtDuration, t, uiLang, localize, icon, el, avatar, fillIcons } from './common.js';
 
 const $ = (id) => document.getElementById(id);
 // Kratki nazivi dana na jeziku preglednika (0 = nedjelja); 2023-01-01 je bila nedjelja.
 const DAY_NAMES = [0, 1, 2, 3, 4, 5, 6].map((d) =>
-  new Intl.DateTimeFormat(uiLang(), { weekday: 'short' }).format(new Date(2023, 0, 1 + d)));
+  new Intl.DateTimeFormat(uiLang(), { weekday: 'short' }).format(new Date(2023, 0, 1 + d)).replace(/^./, (c) => c.toUpperCase()));
 const DAY_ORDER = [1, 2, 3, 4, 5, 6, 0];
 let st;
 
-const el = (tag, props = {}, ...kids) => {
-  const e = Object.assign(document.createElement(tag), props);
-  e.append(...kids);
-  return e;
-};
+localize();
+// naslovi kartica: ikona + prijevod
+document.querySelectorAll('[data-i18n-after]').forEach((e) => e.append(t(e.dataset.i18nAfter)));
+fillIcons();
+document.title = t('optionsTitle');
 
 async function load({ form = false } = {}) {
   st = await getState();
@@ -24,27 +24,38 @@ async function load({ form = false } = {}) {
 
 function renderLock() {
   const box = $('lockbox');
-  box.replaceChildren();
-  box.classList.toggle('on', isLocked(st));
-  if (isLocked(st)) {
-    box.append(
-      el('h2', {}, t('strictOnTitle')),
-      el('p', {}, t('strictOnText', fmtDuration(st.lockUntil - Date.now()), new Date(st.lockUntil).toLocaleString(uiLang()))),
-    );
+  const locked = isLocked(st);
+  box.className = 'card' + (locked ? ' tertiary' : '');
+  const circle = el('div', { className: 'circle' }, icon('lock', 24));
+  circle.style.background = locked ? 'var(--on-tertiary-container)' : 'var(--secondary-container)';
+  circle.style.color = locked ? 'var(--tertiary-container)' : 'var(--on-secondary-container)';
+  if (locked) {
+    box.replaceChildren(el('div', { className: 'status' }, circle, el('div', {},
+      el('div', { style: 'font-weight:500;font-size:16px' }, t('strictOnTitle')),
+      el('div', { className: 'small' }, t('strictOnText', fmtDuration(st.lockUntil - Date.now()), new Date(st.lockUntil).toLocaleString(uiLang()))))));
     return;
   }
-  const hours = el('input', { type: 'number', min: 1, max: 720, value: 8, style: 'width:90px' });
-  const btn = el('button', { className: 'primary', textContent: t('lockBtn') });
+  let hours = 8;
+  const chips = el('div', { className: 'chips' });
+  const draw = () => chips.replaceChildren(...[1, 2, 4, 8, 12, 24, 48].map((h) => {
+    const c = el('button', { className: 'chip' + (h === hours ? ' on' : ''), textContent: t('hoursFmt', h) });
+    c.onclick = () => { hours = h; draw(); };
+    return c;
+  }));
+  draw();
+  const btn = el('button', {}, icon('lock', 18), t('lockBtn'));
   btn.onclick = async () => {
-    const h = Math.max(1, Math.min(720, Number(hours.value) || 0));
-    if (!confirm(t('lockConfirm', h))) return;
-    await chrome.storage.local.set({ lockUntil: Date.now() + h * 3600000, unlocks: {} });
-    load();
+    if (!confirm(t('lockConfirm', hours))) return;
+    await chrome.storage.local.set({ lockUntil: Date.now() + hours * 3600000, unlocks: {} });
+    load({ form: true });
   };
-  box.append(
-    el('h2', {}, t('strictTitle')),
-    el('p', { className: 'muted small' }, t('strictDesc')),
-    el('div', { className: 'row' }, t('lockFor'), hours, t('hours'), btn),
+  box.replaceChildren(
+    el('div', { className: 'status' }, circle, el('div', {},
+      el('div', { style: 'font-weight:500;font-size:16px' }, t('strictTitle')),
+      el('div', { className: 'small muted' }, t('strictDesc')))),
+    el('div', { className: 'small muted' }, t('lockFor')),
+    chips,
+    btn,
   );
 }
 
@@ -55,74 +66,92 @@ function renderSites() {
   const locked = isLocked(st);
   for (const s of st.sites) {
     const until = st.unlocks[s] > Date.now() ? st.unlocks[s] : 0;
-    const rm = el('button', { className: 'ghost small', textContent: t('remove'), disabled: locked,
-      title: locked ? t('strictOnTitle') : '' });
+    const rm = el('button', { className: 'icon-btn', disabled: locked, title: locked ? t('strictOnTitle') : t('remove') }, icon('delete', 22));
     rm.onclick = async () => {
       if (!confirm(t('removeConfirm', s))) return;
       await chrome.storage.local.set({ sites: st.sites.filter((x) => x !== s) });
     };
-    ul.append(el('li', {},
-      el('span', {}, s, ' ', until ? el('span', { className: 'pill' }, t('unlockedFor', fmtDuration(until - Date.now()))) : ''),
+    ul.append(el('li', {}, avatar(s),
+      el('div', { className: 'grow' }, el('div', { className: 'title' }, s),
+        until ? el('div', { className: 'sub' }, el('span', { className: 'badge tertiary' }, t('unlockedFor', fmtDuration(until - Date.now())))) : null),
       rm));
   }
 }
 
 function renderStats() {
   const days = Array.from({ length: 7 }, (_, i) => todayKey(new Date(Date.now() - (6 - i) * 864e5)));
-  const sites = [...new Set(days.flatMap((d) => Object.keys(st.stats[d] || {})))];
-  const unlocksToday = st.unlockCount[todayKey()] || 0;
+  const perDay = days.map((d) => Object.values(st.stats[d] || {}).reduce((a, b) => a + b, 0));
+  const max = Math.max(1, ...perDay);
+  $('bars').replaceChildren(...days.map((d, i) => {
+    const bar = el('div', { className: 'bar' });
+    bar.style.height = `${(perDay[i] / max) * 100}%`;
+    return el('div', { className: 'col' + (i === 6 ? ' today' : '') },
+      el('div', { className: 'n' }, String(perDay[i])),
+      el('div', { className: 'area' }, bar),
+      el('div', { className: 'd' }, DAY_NAMES[new Date(d + 'T12:00').getDay()]));
+  }));
+
+  const totals = {};
+  for (const d of days) for (const [k, v] of Object.entries(st.stats[d] || {})) totals[k] = (totals[k] || 0) + v;
+  const today = st.stats[todayKey()] || {};
+  const sites = Object.entries(totals).sort((a, b) => b[1] - a[1]);
+  const unlocks = el('p', { className: 'muted small' }, t('unlocksToday', st.unlockCount[todayKey()] || 0, st.settings.maxUnlocksPerDay));
   if (!sites.length) {
-    $('stats').replaceChildren(el('p', { className: 'muted' }, t('noStats')));
+    $('stats').replaceChildren(el('p', { className: 'muted' }, t('noStats')), unlocks);
     return;
   }
-  const head = el('tr', {}, el('th', {}, t('site')),
-    ...days.map((d) => el('th', {}, DAY_NAMES[new Date(d + 'T12:00').getDay()] + ' ' + d.slice(8))), el('th', {}, 'Σ'));
-  const rows = sites.map((s) => {
-    const vals = days.map((d) => st.stats[d]?.[s] || 0);
-    return el('tr', {}, el('td', {}, s), ...vals.map((v) => el('td', {}, v || '·')),
-      el('td', {}, el('b', {}, String(vals.reduce((a, b) => a + b, 0)))));
-  });
   $('stats').replaceChildren(
-    el('table', {}, el('thead', {}, head), el('tbody', {}, ...rows)),
-    el('p', { className: 'muted small' }, t('unlocksToday', unlocksToday, st.settings.maxUnlocksPerDay)),
+    el('h2', { style: 'margin:8px 0 4px' }, t('bySite')),
+    el('ul', { className: 'list' }, ...sites.map(([s, v]) => el('li', {}, avatar(s),
+      el('div', { className: 'grow' }, el('div', { className: 'title' }, s),
+        el('div', { className: 'sub' }, `${t('blockedTodayLabel')}: ${today[s] || 0}`)),
+      el('div', { style: 'font-size:18px;font-weight:500' }, String(v))))),
+    unlocks,
   );
+}
+
+function badges() {
+  $('waitV').textContent = t('secondsFmt', $('waitSeconds').value);
+  $('maxV').textContent = t('minutesFmt', $('maxUnlockMinutes').value);
+  $('perV').textContent = $('maxUnlocksPerDay').value;
+}
+
+let days = [];
+function drawDays() {
+  const dis = isLocked(st);
+  $('days').replaceChildren(...DAY_ORDER.map((d) => {
+    const c = el('button', { className: 'chip' + (days.includes(d) ? ' on' : ''), textContent: DAY_NAMES[d], disabled: dis });
+    c.onclick = () => { days = days.includes(d) ? days.filter((x) => x !== d) : [...days, d]; drawDays(); save(); };
+    return c;
+  }));
 }
 
 function fillForm() {
   const s = st.settings;
-  $('waitSeconds').value = s.waitSeconds;
-  $('maxUnlockMinutes').value = s.maxUnlockMinutes;
-  $('maxUnlocksPerDay').value = s.maxUnlocksPerDay;
+  $('waitSeconds').value = Math.min(300, s.waitSeconds);
+  $('maxUnlockMinutes').value = Math.min(60, s.maxUnlockMinutes);
+  $('maxUnlocksPerDay').value = Math.min(10, s.maxUnlocksPerDay);
   $('phraseInput').value = s.phrase;
   $('schEnabled').checked = s.schedule.enabled;
   $('schStart').value = s.schedule.start;
   $('schEnd').value = s.schedule.end;
-  $('days').replaceChildren(...DAY_ORDER.map((d) => el('label', {},
-    el('input', { type: 'checkbox', value: d, checked: s.schedule.days.includes(d) }), DAY_NAMES[d])));
+  days = [...s.schedule.days];
+  drawDays();
+  badges();
 }
 
 function setFormDisabled(dis) {
   for (const id of ['waitSeconds', 'maxUnlockMinutes', 'maxUnlocksPerDay', 'phraseInput',
-    'schEnabled', 'schStart', 'schEnd', 'save', 'importBtn']) $(id).disabled = dis;
-  $('days').querySelectorAll('input').forEach((i) => (i.disabled = dis));
+    'schEnabled', 'schStart', 'schEnd', 'importBtn']) $(id).disabled = dis;
+  $('days').querySelectorAll('button').forEach((b) => (b.disabled = dis));
+  $('saveMsg').textContent = dis ? t('settingsLocked') : t('autoSaved');
 }
 
-$('addForm').onsubmit = async (e) => {
-  e.preventDefault();
-  const entry = normalizeEntry($('newSite').value);
-  $('addErr').textContent = '';
-  if (!entry) { $('addErr').textContent = t('invalidSite'); return; }
-  const cur = (await getState()).sites;
-  if (cur.includes(entry)) { $('addErr').textContent = t('alreadyListed'); return; }
-  await chrome.storage.local.set({ sites: [...cur, entry] });
-  $('newSite').value = '';
-};
-
-$('save').onclick = async () => {
+// Postavke se spremaju odmah nakon svake promjene.
+async function save() {
   const cur = await getState();
   if (isLocked(cur)) return;
   const num = (id, min, max) => Math.max(min, Math.min(max, Math.round(Number($(id).value) || 0)));
-  const days = [...$('days').querySelectorAll('input:checked')].map((i) => Number(i.value));
   const settings = {
     waitSeconds: num('waitSeconds', 0, 600),
     maxUnlockMinutes: num('maxUnlockMinutes', 1, 120),
@@ -136,11 +165,24 @@ $('save').onclick = async () => {
     },
   };
   await chrome.storage.local.set({ settings });
-  await localize();
-document.title = t('optionsTitle');
-load({ form: true });
-  $('saveMsg').textContent = t('saved');
-  setTimeout(() => ($('saveMsg').textContent = ''), 2000);
+}
+for (const id of ['waitSeconds', 'maxUnlockMinutes', 'maxUnlocksPerDay']) {
+  $(id).addEventListener('input', badges);
+  $(id).addEventListener('change', save);
+}
+for (const id of ['schEnabled', 'schStart', 'schEnd']) $(id).addEventListener('change', save);
+let phraseTimer;
+$('phraseInput').addEventListener('input', () => { clearTimeout(phraseTimer); phraseTimer = setTimeout(save, 500); });
+
+$('addForm').onsubmit = async (e) => {
+  e.preventDefault();
+  const entry = normalizeEntry($('newSite').value);
+  $('addErr').textContent = '';
+  if (!entry) { $('addErr').textContent = t('invalidSite'); return; }
+  const cur = (await getState()).sites;
+  if (cur.includes(entry)) { $('addErr').textContent = t('alreadyListed'); return; }
+  await chrome.storage.local.set({ sites: [...cur, entry] });
+  $('newSite').value = '';
 };
 
 $('export').onclick = () => {
@@ -163,9 +205,7 @@ $('importFile').onchange = async () => {
       sites: [...new Set([...cur.sites, ...sites])],
       ...(data.settings ? { settings: { ...cur.settings, ...data.settings } } : {}),
     });
-    await localize();
-document.title = t('optionsTitle');
-load({ form: true });
+    load({ form: true });
     $('importMsg').textContent = t('imported', sites.length);
   } catch {
     $('importMsg').textContent = t('invalidFile');
@@ -173,9 +213,7 @@ load({ form: true });
 };
 
 chrome.storage.onChanged.addListener((changes) => {
-  if (['sites', 'unlocks', 'stats', 'lockUntil', 'unlockCount'].some((k) => k in changes)) load();
+  if (['sites', 'unlocks', 'stats', 'lockUntil', 'unlockCount'].some((k) => k in changes)) load({ form: 'lockUntil' in changes });
 });
 setInterval(() => load(), 30000);
-localize();
-document.title = t('optionsTitle');
 load({ form: true });
