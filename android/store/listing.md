@@ -104,4 +104,21 @@ Dostupno na hrvatskom i engleskom.
 |---|---|
 | App icon (512×512) | `icon-512.png` |
 | Feature graphic (1024×500) | `feature-1024x500.png` |
-| Phone screenshots (9:16, 1080×1920) | `screenshots/1-home.png` … `screenshots/7-unlock.png` |
+| Phone screenshots (9:16, 1080×1920) | `screenshots/1-pick.png` … `screenshots/8-unlock.png` |
+
+---
+
+## Što je novo (Release notes) — 1.3.0
+
+```
+<en-US>
+• New home screen: always one clear next step
+• First run: pick what steals your time from popular apps and sites
+• "Block something new" button right on the home screen
+</en-US>
+<hr-HR>
+• Novi početni ekran: uvijek jedan jasan sljedeći korak
+• Prvi ulazak: odaberi što ti krade vrijeme među popularnim aplikacijama i stranicama
+• Gumb „Blokiraj nešto novo” odmah na početnom ekranu
+</hr-HR>
+```
