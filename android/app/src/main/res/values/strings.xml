@@ -24,13 +24,11 @@
     <string name="status_on">Blocking is on</string>
     <string name="outside_schedule">You\'re outside the schedule right now – blocking is paused.</string>
     <string name="status_off">Blocking is off</string>
-    <string name="status_steps">Turn on Blokator in Accessibility so it can see which site or app is open. If the switch is greyed out, open App info → ⋮ → “Allow restricted settings” first.</string>
     <string name="btn_accessibility">Accessibility</string>
     <string name="btn_app_info">App info</string>
     <string name="strict_on_title">Strict mode is on</string>
     <string name="strict_on_text">%1$s left. You can add sites and apps, but not remove them, unlock them or change settings.</string>
     <string name="strict_title">Strict mode</string>
-    <string name="strict_desc">Lock yourself for a set time: no unlocking, removing from the list or changing settings.</string>
     <string name="hours">hours</string>
     <string name="lock">Lock</string>
     <string name="lock_confirm">For the next %1$d h you won\'t be able to remove sites, unlock them or change settings. This can\'t be undone.</string>
@@ -90,7 +88,6 @@
     <string name="nav_stats">Stats</string>
     <string name="nav_settings">Settings</string>
     <string name="status_summary">Sites: %1$d · Apps: %2$d</string>
-    <string name="turn_on">Turn on</string>
     <string name="blocked_today_label">Blocked today</string>
     <string name="unlocks_today_label">Unlocks today</string>
     <string name="add_site">Add site</string>
@@ -112,4 +109,18 @@
     <string name="unlock_section">Unlock</string>
     <string name="lists_hint">reddit.com also blocks all its subdomains, youtube.com/shorts only that part of the site.</string>
     <string name="strict_left">%1$s left</string>
+    <string name="pick_title">What steals your time?</string>
+    <string name="pick_desc">Pick at least one. You can add more later.</string>
+    <string name="pick_one">Pick at least one</string>
+    <string name="block_picked">Block selected (%1$d)</string>
+    <string name="something_else">Something else</string>
+    <string name="one_more_step">One more step</string>
+    <string name="waiting_to_block">Waiting to be blocked: %1$s</string>
+    <string name="step_pick">Pick what to block</string>
+    <string name="turn_on_blocking">Turn on blocking</string>
+    <string name="step_turn_on_desc">In Accessibility, find Blokator (on Samsung under “Installed apps”) and turn it on.</string>
+    <string name="grey_switch">Is the switch greyed out?</string>
+    <string name="grey_switch_text">Open App info → ⋮ → “Allow restricted settings”, then come back and turn on blocking.</string>
+    <string name="block_new">Block something new</string>
+    <string name="strict_short">No unlocking or changes for 1–48 h</string>
 </resources>

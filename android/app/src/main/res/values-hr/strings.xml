@@ -23,13 +23,11 @@
     <string name="status_on">Blokiranje je uključeno</string>
     <string name="outside_schedule">Trenutno si izvan rasporeda – blokiranje je pauzirano.</string>
     <string name="status_off">Blokiranje nije uključeno</string>
-    <string name="status_steps">Uključi Blokator u Pristupačnosti da može vidjeti koja je stranica ili aplikacija otvorena. Ako je prekidač siv, prvo otvori Info o aplikaciji → ⋮ → „Dopusti ograničene postavke”.</string>
     <string name="btn_accessibility">Pristupačnost</string>
     <string name="btn_app_info">Info o aplikaciji</string>
     <string name="strict_on_title">Strogi način je uključen</string>
     <string name="strict_on_text">Još %1$s. Možeš dodavati stranice i aplikacije, ali ne i micati ih, otključavati ili mijenjati postavke.</string>
     <string name="strict_title">Strogi način</string>
-    <string name="strict_desc">Zaključaj se na određeno vrijeme: bez otključavanja, brisanja s popisa i mijenjanja postavki.</string>
     <string name="hours">sati</string>
     <string name="lock">Zaključaj</string>
     <string name="lock_confirm">Sljedećih %1$d h nećeš moći micati stranice, otključavati ih ni mijenjati postavke. Ovo se ne može poništiti.</string>
@@ -89,7 +87,6 @@
     <string name="nav_stats">Statistika</string>
     <string name="nav_settings">Postavke</string>
     <string name="status_summary">Stranice: %1$d · Aplikacije: %2$d</string>
-    <string name="turn_on">Uključi</string>
     <string name="blocked_today_label">Blokirano danas</string>
     <string name="unlocks_today_label">Otključavanja danas</string>
     <string name="add_site">Dodaj stranicu</string>
@@ -111,4 +108,18 @@
     <string name="unlock_section">Otključavanje</string>
     <string name="lists_hint">reddit.com blokira i sve poddomene, a youtube.com/shorts samo taj dio stranice.</string>
     <string name="strict_left">Još %1$s</string>
+    <string name="pick_title">Što ti krade vrijeme?</string>
+    <string name="pick_desc">Odaberi barem jedno. Kasnije možeš dodati još.</string>
+    <string name="pick_one">Odaberi barem jedno</string>
+    <string name="block_picked">Blokiraj odabrano (%1$d)</string>
+    <string name="something_else">Nešto drugo</string>
+    <string name="one_more_step">Još jedan korak</string>
+    <string name="waiting_to_block">Čeka na blokadu: %1$s</string>
+    <string name="step_pick">Odaberi što blokirati</string>
+    <string name="turn_on_blocking">Uključi blokiranje</string>
+    <string name="step_turn_on_desc">U Pristupačnosti pronađi Blokator (na Samsungu pod „Instalirane aplikacije”) i uključi ga.</string>
+    <string name="grey_switch">Prekidač je siv?</string>
+    <string name="grey_switch_text">Otvori Info o aplikaciji → ⋮ → „Dopusti ograničene postavke”, pa se vrati i uključi blokiranje.</string>
+    <string name="block_new">Blokiraj nešto novo</string>
+    <string name="strict_short">Bez otključavanja i promjena, 1–48 h</string>
 </resources>

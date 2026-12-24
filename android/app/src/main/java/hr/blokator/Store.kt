@@ -19,8 +19,18 @@ class Store(ctx: Context) {
     private val app = ctx.applicationContext
     private val p: SharedPreferences = app.getSharedPreferences("blokator", Context.MODE_PRIVATE)
 
+    init {
+        // Do verzije 1.2 reddit.com je bio zadan i kad popis nikad nije spremljen. Tko nadograđuje
+        // zadržava ga, a nova instalacija počinje s praznim popisom i odabirom na početnoj.
+        if (!p.contains("sites")) {
+            val info = app.packageManager.getPackageInfo(app.packageName, 0)
+            val upgraded = p.all.isNotEmpty() || info.firstInstallTime != info.lastUpdateTime
+            writeList("sites", if (upgraded) listOf("reddit.com") else emptyList())
+        }
+    }
+
     var sites: List<String>
-        get() = readList("sites", listOf("reddit.com"))
+        get() = readList("sites", emptyList())
         set(v) = writeList("sites", v)
 
     /** Imena paketa blokiranih aplikacija. */
@@ -52,6 +62,8 @@ class Store(ctx: Context) {
     var schedStart by stringPref("schedStart", "08:00")
     var schedEnd by stringPref("schedEnd", "17:00")
     var blockOtherBrowsers by boolPref("blockOtherBrowsers", false)
+    /** Je li blokiranje ikad bilo uključeno (za poruku na početnoj). */
+    var wasOn by boolPref("wasOn", false)
     var lockUntil by longPref("lockUntil", 0L)
 
     var schedDays: Set<Int>

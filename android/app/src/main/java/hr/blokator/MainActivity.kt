@@ -24,12 +24,14 @@ import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.selection.toggleable
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardOptions
@@ -39,11 +41,14 @@ import androidx.compose.material.icons.automirrored.rounded.List
 import androidx.compose.material.icons.rounded.Add
 import androidx.compose.material.icons.rounded.Apps
 import androidx.compose.material.icons.rounded.BarChart
+import androidx.compose.material.icons.rounded.CheckCircle
+import androidx.compose.material.icons.rounded.ChevronRight
 import androidx.compose.material.icons.rounded.DeleteOutline
 import androidx.compose.material.icons.rounded.Home
 import androidx.compose.material.icons.rounded.Language
 import androidx.compose.material.icons.rounded.Lock
 import androidx.compose.material.icons.rounded.LockOpen
+import androidx.compose.material.icons.rounded.RadioButtonUnchecked
 import androidx.compose.material.icons.rounded.Schedule
 import androidx.compose.material.icons.rounded.Search
 import androidx.compose.material.icons.rounded.Settings
@@ -53,6 +58,7 @@ import androidx.compose.material.icons.rounded.Warning
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.Card
+import androidx.compose.material3.Checkbox
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.FilledTonalButton
@@ -89,9 +95,12 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
@@ -183,12 +192,175 @@ private fun Context.isServiceEnabled(): Boolean {
     return enabled.split(':').any { ComponentName.unflattenFromString(it) == me }
 }
 
+/** Popularne aplikacije za prvi odabir; nude se samo one koje su instalirane. */
+private val SUGGESTED_APPS = listOf(
+    "com.instagram.android", "com.zhiliaoapp.musically", "com.ss.android.ugc.trill", "com.google.android.youtube",
+    "com.facebook.katana", "com.reddit.frontpage", "com.twitter.android", "com.snapchat.android",
+    "com.instagram.barcelona", "tv.twitch.android.app", "com.pinterest", "com.netflix.mediaclient",
+)
+private val SUGGESTED_SITES = listOf("reddit.com", "youtube.com", "facebook.com")
+
+/** Početna uvijek nudi jedan glavni gumb: odaberi → uključi → dodaj još. */
 @Composable
 private fun HomeScreen(store: Store, rev: Int, refresh: () -> Unit) {
     val ctx = LocalContext.current
-    var disclosure by remember { mutableStateOf(false) }
-    var lockDialog by remember { mutableStateOf(false) }
     val on = remember(rev) { ctx.isServiceEnabled() }
+    val entries = remember(rev) { store.apps.map { "app:$it" } + store.sites }
+    LaunchedEffect(on) { if (on) store.wasOn = true }
+    when {
+        entries.isEmpty() -> PickScreen(store, refresh)
+        !on -> TurnOnScreen(store, rev, entries, refresh)
+        else -> DailyScreen(store, rev, refresh)
+    }
+}
+
+/** Veliki glavni gumb. */
+@Composable
+private fun PrimaryButton(text: String, modifier: Modifier = Modifier, enabled: Boolean = true, icon: ImageVector? = null, onClick: () -> Unit) {
+    Button(onClick = onClick, enabled = enabled, modifier = modifier.fillMaxWidth().heightIn(min = 56.dp)) {
+        if (icon != null) { Icon(icon, null); Spacer(Modifier.width(8.dp)) }
+        Text(text, style = MaterialTheme.typography.titleMedium, textAlign = TextAlign.Center)
+    }
+}
+
+/** Sadržaj koji se pomiče, s glavnim gumbom uvijek vidljivim na dnu. */
+@Composable
+private fun WithBottomButton(button: @Composable () -> Unit, content: @Composable () -> Unit) {
+    Column(Modifier.fillMaxSize().padding(horizontal = 16.dp)) {
+        Column(
+            Modifier.weight(1f).verticalScroll(rememberScrollState()).padding(vertical = 8.dp),
+            verticalArrangement = Arrangement.spacedBy(12.dp),
+        ) { content() }
+        Box(Modifier.padding(vertical = 12.dp)) { button() }
+    }
+}
+
+// 1. ništa nije na popisu
+@Composable
+private fun PickScreen(store: Store, refresh: () -> Unit) {
+    val ctx = LocalContext.current
+    var picked by rememberSaveable { mutableStateOf(emptyList<String>()) }
+    var showAdd by remember { mutableStateOf(false) }
+    val suggestions = remember {
+        SUGGESTED_APPS.filter { it != ctx.packageName && ctx.packageManager.getLaunchIntentForPackage(it) != null }
+            .take(5).map { "app:$it" } + SUGGESTED_SITES
+    }
+    fun savePicked() {
+        store.apps = (store.apps + picked.filter { it.startsWith("app:") }.map { it.removePrefix("app:") }).distinct()
+        store.sites = (store.sites + picked.filterNot { it.startsWith("app:") }).distinct()
+    }
+
+    WithBottomButton(button = {
+        PrimaryButton(
+            if (picked.isEmpty()) stringResource(R.string.pick_one) else stringResource(R.string.block_picked, picked.size),
+            enabled = picked.isNotEmpty(),
+        ) { savePicked(); refresh() }
+    }) {
+        Column(Modifier.padding(horizontal = 8.dp)) {
+            Text(stringResource(R.string.pick_title), style = MaterialTheme.typography.headlineMedium)
+            Spacer(Modifier.height(4.dp))
+            Text(stringResource(R.string.pick_desc), style = MaterialTheme.typography.bodyLarge, color = MaterialTheme.colorScheme.onSurfaceVariant)
+        }
+        SectionCard(null) {
+            val colors = ListItemDefaults.colors(containerColor = MaterialTheme.colorScheme.surfaceContainerLow)
+            suggestions.forEach { e ->
+                val sel = e in picked
+                ListItem(
+                    headlineContent = { Text(ctx.entryLabel(e)) },
+                    leadingContent = { EntryAvatar(e) },
+                    trailingContent = { Checkbox(checked = sel, onCheckedChange = null) },
+                    modifier = Modifier.toggleable(sel, role = Role.Checkbox) { picked = if (it) picked + e else picked - e },
+                    colors = colors,
+                )
+            }
+            ListItem(
+                headlineContent = { Text(stringResource(R.string.something_else)) },
+                leadingContent = { Box(Modifier.size(40.dp), contentAlignment = Alignment.Center) { Icon(Icons.Rounded.Search, null) } },
+                trailingContent = { Icon(Icons.Rounded.ChevronRight, null) },
+                modifier = Modifier.clickable { showAdd = true },
+                colors = colors,
+            )
+        }
+    }
+    if (showAdd) AddSheet(store, onDismiss = {
+        showAdd = false
+        // ako je nešto dodano, ne gubi ono što je već označeno
+        if (store.sites.isNotEmpty() || store.apps.isNotEmpty()) savePicked()
+        refresh()
+    })
+}
+
+// 2. popis postoji, ali usluga nije uključena
+@Composable
+private fun TurnOnScreen(store: Store, rev: Int, entries: List<String>, refresh: () -> Unit) {
+    val ctx = LocalContext.current
+    val c = MaterialTheme.colorScheme
+    var disclosure by remember { mutableStateOf(false) }
+    var help by remember { mutableStateOf(false) }
+    val returning = remember(rev) { store.wasOn }
+
+    WithBottomButton(button = {
+        Column(horizontalAlignment = Alignment.CenterHorizontally) {
+            TextButton(onClick = { help = true }) { Text(stringResource(R.string.grey_switch)) }
+            PrimaryButton(stringResource(R.string.turn_on_blocking), icon = Icons.Rounded.Shield) { disclosure = true }
+        }
+    }) {
+        val names = entries.take(3).map { ctx.entryLabel(it) }.joinToString(", ") + if (entries.size > 3) " +${entries.size - 3}" else ""
+        StatusCard(
+            ok = if (returning) false else null,
+            title = stringResource(if (returning) R.string.status_off else R.string.one_more_step),
+            text = stringResource(R.string.waiting_to_block, names),
+        )
+        if (!returning) SectionCard(null) {
+            val colors = ListItemDefaults.colors(containerColor = c.surfaceContainerLow)
+            ListItem(
+                headlineContent = { Text(stringResource(R.string.step_pick)) },
+                leadingContent = { Icon(Icons.Rounded.CheckCircle, null, tint = c.primary) }, colors = colors,
+            )
+            ListItem(
+                headlineContent = { Text(stringResource(R.string.turn_on_blocking), fontWeight = FontWeight.Medium) },
+                supportingContent = { Text(stringResource(R.string.step_turn_on_desc)) },
+                leadingContent = { Icon(Icons.Rounded.RadioButtonUnchecked, null) }, colors = colors,
+                modifier = Modifier.clickable { disclosure = true },
+            )
+        }
+        if (returning || store.isLocked()) StrictCard(store, refresh)
+    }
+
+    if (help) AlertDialog(
+        onDismissRequest = { help = false },
+        title = { Text(stringResource(R.string.grey_switch)) },
+        text = { Text(stringResource(R.string.grey_switch_text)) },
+        confirmButton = {
+            TextButton(onClick = {
+                help = false
+                ctx.startActivity(Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, Uri.parse("package:${ctx.packageName}")))
+            }) { Text(stringResource(R.string.btn_app_info)) }
+        },
+        dismissButton = { TextButton(onClick = { help = false }) { Text(stringResource(R.string.cancel)) } },
+    )
+
+    if (disclosure) AlertDialog(
+        onDismissRequest = { disclosure = false },
+        icon = { Icon(Icons.Rounded.Shield, null) },
+        title = { Text(stringResource(R.string.disclosure_title)) },
+        text = { Text(stringResource(R.string.disclosure_text), Modifier.verticalScroll(rememberScrollState())) },
+        confirmButton = {
+            TextButton(onClick = { disclosure = false; ctx.startActivity(Intent(Settings.ACTION_ACCESSIBILITY_SETTINGS)) }) {
+                Text(stringResource(R.string.disclosure_agree))
+            }
+        },
+        dismissButton = { TextButton(onClick = { disclosure = false }) { Text(stringResource(R.string.disclosure_decline)) } },
+        properties = androidx.compose.ui.window.DialogProperties(dismissOnClickOutside = false),
+    )
+}
+
+// 3. sve radi
+@Composable
+private fun DailyScreen(store: Store, rev: Int, refresh: () -> Unit) {
+    val ctx = LocalContext.current
+    val c = MaterialTheme.colorScheme
+    var showAdd by remember { mutableStateOf(false) }
     val blockedToday = remember(rev) { store.stats().optJSONObject(Store.today())?.let { o -> o.keys().asSequence().sumOf { o.optInt(it) } } ?: 0 }
     val unlocks = remember(rev) { store.activeUnlocks() }
 
@@ -196,47 +368,13 @@ private fun HomeScreen(store: Store, rev: Int, refresh: () -> Unit) {
         Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(horizontal = 16.dp, vertical = 8.dp),
         verticalArrangement = Arrangement.spacedBy(12.dp),
     ) {
-        // status
-        val c = MaterialTheme.colorScheme
-        Card(
-            colors = CardDefaults.cardColors(containerColor = if (on) c.primaryContainer else c.errorContainer),
-            shape = RoundedCornerShape(28.dp),
-        ) {
-            Column(Modifier.fillMaxWidth().padding(24.dp), horizontalAlignment = Alignment.CenterHorizontally) {
-                Box(
-                    Modifier.size(72.dp).clip(CircleShape).background(if (on) c.primary else c.error),
-                    contentAlignment = Alignment.Center,
-                ) {
-                    Icon(if (on) Icons.Rounded.Shield else Icons.Rounded.Warning, null, Modifier.size(36.dp), tint = if (on) c.onPrimary else c.onError)
-                }
-                Spacer(Modifier.height(16.dp))
-                Text(
-                    stringResource(if (on) R.string.status_on else R.string.status_off),
-                    style = MaterialTheme.typography.titleLarge,
-                    color = if (on) c.onPrimaryContainer else c.onErrorContainer,
-                )
-                Spacer(Modifier.height(4.dp))
-                if (on) {
-                    Text(
-                        stringResource(R.string.status_summary, store.sites.size, store.apps.size),
-                        style = MaterialTheme.typography.bodyMedium, color = c.onPrimaryContainer,
-                    )
-                    if (!store.scheduleActive()) {
-                        Spacer(Modifier.height(8.dp))
-                        Text(stringResource(R.string.outside_schedule), style = MaterialTheme.typography.bodySmall, color = c.onPrimaryContainer)
-                    }
-                } else {
-                    Text(stringResource(R.string.status_steps), style = MaterialTheme.typography.bodyMedium, color = c.onErrorContainer)
-                    Spacer(Modifier.height(16.dp))
-                    Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                        Button(onClick = { disclosure = true }) { Text(stringResource(R.string.turn_on)) }
-                        OutlinedButton(onClick = {
-                            ctx.startActivity(Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, Uri.parse("package:${ctx.packageName}")))
-                        }) { Text(stringResource(R.string.btn_app_info)) }
-                    }
-                }
-            }
-        }
+        StatusCard(
+            ok = true,
+            title = stringResource(R.string.status_on),
+            text = stringResource(R.string.status_summary, store.sites.size, store.apps.size),
+            note = if (store.scheduleActive()) null else stringResource(R.string.outside_schedule),
+        )
+        PrimaryButton(stringResource(R.string.block_new), icon = Icons.Rounded.Add) { showAdd = true }
 
         // brojke
         Row(Modifier.height(IntrinsicSize.Min), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
@@ -257,46 +395,62 @@ private fun HomeScreen(store: Store, rev: Int, refresh: () -> Unit) {
             }
         }
 
-        // strogi način
-        if (store.isLocked()) {
-            Card(colors = CardDefaults.cardColors(containerColor = c.tertiaryContainer), shape = RoundedCornerShape(24.dp)) {
-                ListItem(
-                    headlineContent = { Text(stringResource(R.string.strict_on_title), fontWeight = FontWeight.Medium) },
-                    supportingContent = { Text(stringResource(R.string.strict_on_text, Rules.fmtDuration(store.lockUntil - System.currentTimeMillis()))) },
-                    leadingContent = { Icon(Icons.Rounded.Lock, null) },
-                    colors = ListItemDefaults.colors(containerColor = c.tertiaryContainer),
-                )
-            }
-        } else {
-            SectionCard(null) {
-                ListItem(
-                    headlineContent = { Text(stringResource(R.string.strict_title), fontWeight = FontWeight.Medium) },
-                    supportingContent = { Text(stringResource(R.string.strict_desc)) },
-                    leadingContent = { Icon(Icons.Rounded.Lock, null) },
-                    colors = ListItemDefaults.colors(containerColor = c.surfaceContainerLow),
-                )
-                FilledTonalButton(onClick = { lockDialog = true }, Modifier.padding(start = 16.dp, bottom = 12.dp)) {
-                    Text(stringResource(R.string.lock))
-                }
-            }
-        }
+        StrictCard(store, refresh)
         Spacer(Modifier.height(8.dp))
     }
+    if (showAdd) AddSheet(store, onDismiss = { showAdd = false; refresh() })
+}
 
-    if (disclosure) AlertDialog(
-        onDismissRequest = { disclosure = false },
-        icon = { Icon(Icons.Rounded.Shield, null) },
-        title = { Text(stringResource(R.string.disclosure_title)) },
-        text = { Text(stringResource(R.string.disclosure_text), Modifier.verticalScroll(rememberScrollState())) },
-        confirmButton = {
-            TextButton(onClick = { disclosure = false; ctx.startActivity(Intent(Settings.ACTION_ACCESSIBILITY_SETTINGS)) }) {
-                Text(stringResource(R.string.disclosure_agree))
+/** ok: true = radi, false = ugašeno, null = postavljanje još nije gotovo. */
+@Composable
+private fun StatusCard(ok: Boolean?, title: String, text: String, note: String? = null) {
+    val c = MaterialTheme.colorScheme
+    val bg = when (ok) { true -> c.primaryContainer; false -> c.errorContainer; null -> c.secondaryContainer }
+    val fg = when (ok) { true -> c.onPrimaryContainer; false -> c.onErrorContainer; null -> c.onSecondaryContainer }
+    val warn = ok == false
+    Card(
+        colors = CardDefaults.cardColors(containerColor = bg),
+        shape = RoundedCornerShape(28.dp),
+    ) {
+        Column(Modifier.fillMaxWidth().padding(24.dp), horizontalAlignment = Alignment.CenterHorizontally) {
+            Box(Modifier.size(72.dp).clip(CircleShape).background(if (warn) c.error else c.primary), contentAlignment = Alignment.Center) {
+                Icon(if (warn) Icons.Rounded.Warning else Icons.Rounded.Shield, null, Modifier.size(36.dp), tint = if (warn) c.onError else c.onPrimary)
             }
-        },
-        dismissButton = { TextButton(onClick = { disclosure = false }) { Text(stringResource(R.string.disclosure_decline)) } },
-        properties = androidx.compose.ui.window.DialogProperties(dismissOnClickOutside = false),
-    )
+            Spacer(Modifier.height(16.dp))
+            Text(title, style = MaterialTheme.typography.titleLarge, color = fg, textAlign = TextAlign.Center)
+            Spacer(Modifier.height(4.dp))
+            Text(text, style = MaterialTheme.typography.bodyMedium, color = fg, textAlign = TextAlign.Center)
+            if (note != null) {
+                Spacer(Modifier.height(8.dp))
+                Text(note, style = MaterialTheme.typography.bodySmall, color = fg, textAlign = TextAlign.Center)
+            }
+        }
+    }
+}
 
+@Composable
+private fun StrictCard(store: Store, refresh: () -> Unit) {
+    val c = MaterialTheme.colorScheme
+    var lockDialog by remember { mutableStateOf(false) }
+    if (store.isLocked()) {
+        Card(colors = CardDefaults.cardColors(containerColor = c.tertiaryContainer), shape = RoundedCornerShape(24.dp)) {
+            ListItem(
+                headlineContent = { Text(stringResource(R.string.strict_on_title), fontWeight = FontWeight.Medium) },
+                supportingContent = { Text(stringResource(R.string.strict_on_text, Rules.fmtDuration(store.lockUntil - System.currentTimeMillis()))) },
+                leadingContent = { Icon(Icons.Rounded.Lock, null) },
+                colors = ListItemDefaults.colors(containerColor = c.tertiaryContainer),
+            )
+        }
+    } else SectionCard(null) {
+        ListItem(
+            headlineContent = { Text(stringResource(R.string.strict_title), fontWeight = FontWeight.Medium) },
+            supportingContent = { Text(stringResource(R.string.strict_short)) },
+            leadingContent = { Icon(Icons.Rounded.Lock, null) },
+            trailingContent = { Icon(Icons.Rounded.ChevronRight, null) },
+            modifier = Modifier.clickable { lockDialog = true },
+            colors = ListItemDefaults.colors(containerColor = c.surfaceContainerLow),
+        )
+    }
     if (lockDialog) LockDialog(onDismiss = { lockDialog = false }) { h ->
         store.lockUntil = System.currentTimeMillis() + h * 3_600_000L
         store.clearUnlocks()
@@ -449,12 +603,14 @@ private fun AddSheet(store: Store, onDismiss: () -> Unit) {
                 supportingContent = { Text(stringResource(R.string.site_option_desc)) },
                 leadingContent = { Icon(Icons.Rounded.Language, null) },
                 modifier = Modifier.clickable { mode = "site" },
+                colors = ListItemDefaults.colors(containerColor = Color.Transparent),
             )
             ListItem(
                 headlineContent = { Text(stringResource(R.string.app)) },
                 supportingContent = { Text(stringResource(R.string.app_option_desc)) },
                 leadingContent = { Icon(Icons.Rounded.Apps, null) },
                 modifier = Modifier.clickable { mode = "app" },
+                colors = ListItemDefaults.colors(containerColor = Color.Transparent),
             )
             Spacer(Modifier.height(32.dp))
         }
